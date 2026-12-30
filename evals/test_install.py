@@ -96,6 +96,16 @@ class InstallTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             installer.install('codex', uninstall=True)
 
+    def test_npx_shortcuts_in_sync(self):
+        spec = importlib.util.spec_from_file_location('shortcuts', ROOT / 'tools/shortcuts.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        expected = module.render()
+        found = {p.parent.name: p.read_text(encoding='utf8')
+                 for p in (ROOT / 'skills').glob('shipwright-*/SKILL.md')}
+        self.assertEqual(found, expected)
+        self.assertEqual(len(found), 20)
+
     def test_rollback(self):
         original = installer.replace
         def fail(path, data):

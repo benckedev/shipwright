@@ -2,11 +2,11 @@
 name: shipwright
 description: "Desenvolvimento do diagnóstico à entrega, retomada de projetos, PRD, revisão independente, segurança defensiva e relatórios. Ative por pedido Shipwright ou fluxo completo. Evite perguntas gerais e edições isoladas sem invocação."
 metadata:
-  version: "3.1.1"
+  version: "3.2.0"
 ---
 # Shipwright
 
-Coordene no idioma do usuário. `$shipwright` com objetivo escolhe a rota pelo resultado. Sem objetivo, ofereça opções. Preserve restrições, inclusive sem agentes, rede, edição ou commit. Combine riscos de rotas sobrepostas. Encerre na etapa pedida.
+Coordene no idioma do usuário. `shipwright` com objetivo escolhe a rota pelo resultado. Sem objetivo, ofereça opções. Preserve restrições, inclusive sem agentes, rede, edição ou commit. Combine riscos de rotas sobrepostas. Encerre na etapa pedida.
 
 ## Contexto
 
