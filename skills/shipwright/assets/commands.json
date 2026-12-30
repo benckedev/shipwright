@@ -1,0 +1,22 @@
+{
+  "init": "Mapear estrutura, tecnologias e convenções",
+  "doctor": "Diagnosticar o ambiente e as ferramentas",
+  "plan": "Pesquisar e planejar requisitos e entregas",
+  "feature": "Desenvolver uma nova funcionalidade",
+  "quick": "Fazer uma alteração pontual",
+  "fix": "Reproduzir e corrigir um defeito",
+  "perf": "Medir e otimizar o desempenho",
+  "refactor": "Refatorar preservando o comportamento",
+  "simplify": "Identificar complexidade desnecessária",
+  "review": "Revisar o código sem alterar arquivos",
+  "test": "Planejar e executar testes",
+  "validate": "Verificar os critérios de aceite",
+  "report": "Gerar relatório em PDF com guia de uso quando necessário",
+  "commit": "Conferir e registrar um commit local",
+  "pr": "Preparar um PR e abrir quando autorizado",
+  "release": "Preparar versão, notas e reversão",
+  "status": "Consultar progresso e pendências",
+  "resume": "Retomar uma tarefa e conferir o estado atual",
+  "security": "Revisar controles, dependências e segurança da aplicação",
+  "pentest": "Planejar o pentest defensivo e revisar testes locais"
+}

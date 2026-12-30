@@ -1,0 +1,214 @@
+{
+  "title": "Conferência de repasses",
+  "header": "Financeiro   /   Vendas com cartão",
+  "footer": "Exemplo ilustrativo   •   Dados simulados",
+  "date": "2026-12-22",
+  "sections": [
+    {
+      "label": "Visão da gestão",
+      "lead": "Em novembro, 117 dos 120 repasses previstos coincidiram com os créditos do extrato. As três vendas restantes somam R$ 120,00 em diferenças.",
+      "blocks": [
+        {
+          "heading": "O que a ferramenta confere"
+        },
+        {
+          "text": "O sistema compara o valor líquido de cada venda com o crédito informado pela operadora de cartão. Assim, a equipe financeira consegue separar descontos inesperados de repasses que ainda não aparecem no extrato."
+        },
+        {
+          "heading": "Fechamento de novembro de 2026"
+        },
+        {
+          "table": {
+            "columns": [
+              "Indicador",
+              "Valor",
+              "Como interpretar"
+            ],
+            "widths": [
+              31,
+              23,
+              46
+            ],
+            "right": [
+              1
+            ],
+            "rows": [
+              [
+                "Vendas brutas",
+                "R$ 12.400,00",
+                "Total das vendas com repasse previsto para o mês."
+              ],
+              [
+                "Taxas previstas",
+                "R$ 310,00",
+                "Descontos previstos no contrato com a operadora."
+              ],
+              [
+                "Líquido previsto",
+                "R$ 12.090,00",
+                "Vendas brutas menos as taxas previstas."
+              ],
+              [
+                "Créditos no extrato",
+                "R$ 11.970,00",
+                "Soma dos créditos encontrados para essas vendas."
+              ],
+              [
+                "Valor a conferir",
+                "R$ 120,00",
+                "Diferença entre o líquido previsto e os créditos encontrados."
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Composição da diferença de R$ 120,00"
+        },
+        {
+          "split": [
+            {
+              "label": "Crédito ausente de R$ 90,00",
+              "value": 90
+            },
+            {
+              "label": "Créditos a menor de R$ 30,00",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "note": {
+            "title": "Por onde começar",
+            "text": "Verifique primeiro se o crédito de R$ 90,00 entrou no início de dezembro. Depois, compare as taxas cobradas nas outras duas vendas com as condições do contrato."
+          }
+        }
+      ]
+    },
+    {
+      "label": "Análise das pendências",
+      "title": "Quais vendas explicam a diferença?",
+      "lead": "A tabela mostra apenas as três vendas que exigem conferência. O valor previsto já considera as taxas contratadas.",
+      "blocks": [
+        {
+          "table": {
+            "columns": [
+              "Venda",
+              "Previsto",
+              "No extrato",
+              "A conferir",
+              "Situação"
+            ],
+            "widths": [
+              14,
+              18,
+              19,
+              18,
+              31
+            ],
+            "right": [
+              1,
+              2,
+              3
+            ],
+            "rows": [
+              [
+                "4182",
+                "R$ 90,00",
+                "—",
+                "R$ 90,00",
+                "Sem crédito localizado"
+              ],
+              [
+                "4207",
+                "R$ 480,00",
+                "R$ 460,00",
+                "R$ 20,00",
+                "Crédito menor"
+              ],
+              [
+                "4235",
+                "R$ 250,00",
+                "R$ 240,00",
+                "R$ 10,00",
+                "Crédito menor"
+              ],
+              [
+                "Total",
+                "R$ 820,00",
+                "R$ 700,00",
+                "R$ 120,00",
+                "3 pendências"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Como interpretar cada situação"
+        },
+        {
+          "text": "Na venda 4182, o traço indica que o arquivo não contém um crédito com a identificação esperada. Consulte o extrato seguinte e compare a referência da venda antes de contatar a operadora."
+        },
+        {
+          "text": "Nas vendas 4207 e 4235, o sistema localizou os créditos. A soma recebida ficou R$ 30,00 abaixo do previsto. Compare a taxa do contrato com a do comprovante e confira se houve antecipação ou estorno parcial."
+        },
+        {
+          "heading": "Como decidir se a pendência pode ser encerrada"
+        },
+        {
+          "bullets": [
+            "Se o crédito entrou em dezembro, registre a data e a referência do extrato em que ele aparece. Preserve os valores originais de novembro.",
+            "Se o desconto estiver previsto no contrato, anote a regra aplicada e vincule o comprovante à venda.",
+            "Se a diferença continuar sem explicação, mantenha a venda em aberto e encaminhe a referência da transação à operadora."
+          ]
+        },
+        {
+          "note": {
+            "title": "O que o saldo significa",
+            "text": "Os R$ 120,00 indicam quanto ainda precisa de explicação. Só classifique um valor como perda depois de confirmar a causa."
+          }
+        }
+      ]
+    },
+    {
+      "label": "Guia de operação",
+      "title": "Como conferir os repasses",
+      "lead": "Tenha em mãos o extrato da operadora em CSV e as taxas do contrato. Use uma conta com acesso ao módulo Financeiro.",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "title": "Escolha o período",
+              "detail": "Abra **Financeiro > Repasses** e selecione a conta da operadora. Em **Data prevista de repasse**, informe 01/11/2026 a 30/11/2026."
+            },
+            {
+              "title": "Importe o extrato",
+              "detail": "Clique em **Importar CSV**. Na prévia, confira se as colunas de referência da venda, data do crédito e valor líquido estão corretas. Se estiverem trocadas, ajuste o mapeamento antes de confirmar."
+            },
+            {
+              "title": "Compare os totais",
+              "detail": "Clique em **Conferir repasses**. Para os dados deste exemplo, o resumo deve indicar 120 vendas, 117 conciliadas e 3 pendentes. Se a contagem divergir, confira a conta e o período selecionados."
+            },
+            {
+              "title": "Abra as três pendências",
+              "detail": "Selecione **Pendentes** e ordene por **Maior diferença**. Abra a venda 4182 e consulte o extrato seguinte. Para as vendas 4207 e 4235, confira os descontos conforme a página anterior."
+            },
+            {
+              "title": "Registre a conclusão de cada venda",
+              "detail": "Em **Detalhes**, informe o motivo e a referência do comprovante. Clique em **Salvar análise**. Mantenha em aberto os casos que ainda dependem de resposta da operadora."
+            },
+            {
+              "title": "Exporte o resultado",
+              "detail": "Volte ao resumo, selecione **Todas as vendas** e clique em **Exportar CSV**. Abra o arquivo e confirme que cada venda aparece uma única vez, com seu valor e a situação atual."
+            }
+          ]
+        },
+        {
+          "note": {
+            "title": "Conferência final",
+            "text": "O arquivo completo deve conter 120 vendas. Se você exportou apenas três, retire o filtro Pendentes e gere o arquivo novamente."
+          }
+        }
+      ]
+    }
+  ]
+}
