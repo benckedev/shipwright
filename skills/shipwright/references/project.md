@@ -1,41 +1,30 @@
-# Perfil e regras de desenvolvimento
+# Development profile and rules
 
-## Descoberta proporcional
+## Proportional discovery
 
-Em `init`, faça um inventário técnico. Em uma mudança pontual, pesquise apenas no módulo alvo, no seu contrato e nos consumidores afetados. Em monorepos, diferencie regras da raiz e regras do pacote. Não leia segredos nem despeje arquivos de ambiente.
+For `init`, make a technical inventory. For a small change, research only the target module, its contract and the affected consumers. In monorepos, distinguish root rules from package rules. Do not read secrets or dump environment files.
 
-1. Localize as instruções aplicáveis ao cliente e ao módulo, incluindo `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CONTRIBUTING`, `docs/CONVENTIONS.md`, ADRs e documentação de produto e design. Confira scripts, CI, manifests, lockfiles, wrappers, linters, formatadores, geradores e regras de importação.
-2. Siga uma funcionalidade semelhante do ponto de entrada ao teste e à persistência. Compare com um segundo precedente recente se houver divergência. Identifique quem chama, quem detém o dado e quem consome o contrato. Cite caminhos e símbolos. Diferencie regra escrita, padrão observado, exceção e proposta.
-3. Produza um perfil enxuto por módulo. Inclua stack e versões, organização, fronteiras, pontos de extensão, vocabulário, dados, design, dependências e comandos de verificação com diretório de execução. Para cada regra relevante anote a evidência. Em `doctor`, mostre exigido, observado, impacto e menor correção recomendada. Não execute scripts desconhecidos para descobrir o que fazem.
-4. Escolha as regras que afetam o diff. Em caso de conflito, siga as instruções aplicáveis e ferramentas obrigatórias. Use o precedente local mais próximo para lacunas. Registre divergências sem iniciar limpeza paralela. Escale apenas decisões com efeito material no contrato ou escopo.
+1. Find the instructions that apply to the module and to the agent in use, including `AGENTS.md` and equivalent instruction files, `CONTRIBUTING`, `docs/CONVENTIONS.md`, ADRs, and product and design documentation. Check scripts, CI, manifests, lockfiles, wrappers, linters, formatters, generators and import rules.
+2. Follow a similar feature from the entry point to the test and persistence. Compare with a second recent precedent if they diverge. Identify who calls, who owns the data and who consumes the contract. Cite paths and symbols. Distinguish written rule, observed pattern, exception and proposal.
+3. Produce a lean profile per module. Include stack and versions, organization, boundaries, extension points, vocabulary, data, design, dependencies and verification commands with their working directory. Note the evidence for each relevant rule. For `doctor`, show required, observed, impact and the smallest recommended fix. Do not run unknown scripts to find out what they do.
+4. Choose the rules that affect the diff. In a conflict, follow the applicable instructions and mandatory tools. Use the nearest local precedent for gaps. Record divergences without starting a parallel cleanup. Escalate only decisions with a material effect on contract or scope.
 
-## Consistência no código
+## Consistency in the code
 
-| Decisão | O que identificar antes de criar |
+| Decision | What to identify before creating |
 |---|---|
-| Vocabulário | Nome do conceito no produto, tipos, API e armazenamento. Preserve distinções de domínio e idioma local. |
-| Nomes | Caixa, singular e plural, siglas, nomes de arquivos, sufixos, verbos de ações, predicados e nomes dos testes. Prefira termos precisos a `manager`, `helper` ou `data` sem contexto. |
-| Diretórios | Organização por domínio, camadas ou convenção de framework. Localize rotas, testes, migrations, configuração e arquivos gerados. Crie cada arquivo perto do precedente equivalente. |
-| Fronteiras | Direção de dependências, interfaces públicas, imports permitidos, validação, erros, transações, logs e telemetria. Reaproveite mecanismos existentes. |
-| Contratos | Formato de IDs, datas, dinheiro, enumerações, paginação, campos opcionais, serialização e comportamento em erro. Confira leitores antigos antes de mudar escritores. |
+| Vocabulary | The concept's name in the product, types, API and storage. Preserve domain distinctions and the local language. |
+| Names | Case, singular and plural, acronyms, file names, suffixes, action verbs, predicates and test names. Prefer precise terms to `manager`, `helper` or `data` without context. |
+| Directories | Organization by domain, layers or framework convention. Find routes, tests, migrations, configuration and generated files. Create each file near its equivalent precedent. |
+| Boundaries | Dependency direction, public interfaces, allowed imports, validation, errors, transactions, logs and telemetry. Reuse existing mechanisms. |
+| Contracts | Format of IDs, dates, money, enums, pagination, optional fields, serialization and error behavior. Check old readers before changing writers. |
 
-**Projeto existente.** Não mova pastas, renomeie símbolos ou tabelas, reformate em massa nem introduza outra arquitetura para padronizar. Quando o módulo usa `Pedidos/Servicos` e testes em árvore espelhada, a nova operação segue esses lugares. Corrija o gerador em vez de editar saída gerada. Para refatoração estrutural explicitamente pedida, delimite o alvo, proteja contratos e migre por etapas.
+**Existing project.** Do not move folders, rename symbols or tables, reformat in bulk or introduce another architecture to standardize. When the module uses `Orders/Services` and a mirrored test tree, the new operation goes in those places. Fix the generator instead of editing generated output. For an explicitly requested structural refactor, bound the target, protect contracts and migrate in stages.
 
-**Projeto novo.** Comece pelas convenções oficiais do framework. Na ausência delas, agrupe por capacidade de negócio conforme surgirem responsabilidades. Exemplo para um serviço pequeno: `src/orders/` com o fluxo de pedidos e `tests/orders/` com seus testes se a ferramenta usar testes separados. Abra subpastas de transporte, domínio ou persistência quando a separação reduzir dependências reais. Evite diretórios vazios e camadas sem consumidor. Alinhe nomes entre domínio, banco e API por mapeamentos explícitos. Se documentação for parte do pedido, registre as decisões no guia de contribuição já usado pelo projeto.
+**New project.** Start from the framework's official conventions. Without them, group by business capability as responsibilities appear. Example for a small service: `src/orders/` with the order flow and `tests/orders/` with its tests if the tool uses separate tests. Open transport, domain or persistence subfolders when the separation reduces real dependencies. Avoid empty directories and layers without a consumer. Align names between domain, database and API with explicit mappings. If documentation is part of the request, record the decisions in the contribution guide the project already uses.
 
-## Especializações disponíveis
+## Available specializations
 
-Consulte o catálogo da sessão. Leia apenas as skills disponíveis que mudam uma decisão concreta, usando os caminhos e instruções do ambiente. Informe o primeiro uso. Compartilhe a conclusão com quem precisa dela. Não instale skills, não ative integrações nem inicie fluxos extras por conta do roteamento.
+Check the session's catalog of skills. Read only the available ones that change a concrete decision, such as a framework, database, security, testing or design skill, using the environment's paths and instructions. Mention the first use. Share the conclusion with whoever needs it. Do not install skills, enable integrations or start extra flows because of routing.
 
-| Necessidade | Opções, se instaladas |
-|---|---|
-| Roteamento, renderização e cache Next.js | `nextjs-developer` |
-| Componentes, estado ou desempenho React | `react-expert`, `vercel-react-best-practices` |
-| Contratos de tipo avançados | `typescript-pro` |
-| Consultas, índices e recursos de PostgreSQL | `postgres-pro` |
-| Proteção de dados ou autenticação | `secure-code-guardian` |
-| Estratégia e lacunas de teste | `test-master` |
-| Hierarquia, design e pesquisa visual | `impeccable`, `ui-design`, `ui-radar` |
-| Crítica visual ou movimento | `anti-ui-slop`, `emil-design-eng` |
-
-Evite sobrepor playbooks para o mesmo problema. As especializações não ampliam o pedido. Quando uma opção faltar, use o guia correspondente do Shipwright e as ferramentas do projeto. Não exija uma stack que o projeto não usa.
+Avoid overlapping playbooks for the same problem. Specializations do not widen the request. When none fits, use the corresponding Shipwright guide and the project's tools. Do not require a stack the project does not use.

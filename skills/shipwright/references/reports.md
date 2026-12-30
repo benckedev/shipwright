@@ -1,66 +1,67 @@
-# Relatórios de projeto e de funcionalidade
+# Project and feature reports
 
-Produza um PDF A4 sem logotipos, com texto selecionável, para quem vai decidir ou operar. Entregue um arquivo local e um link direto. Uma solicitação de relatório não autoriza mudanças na aplicação, commit, publicação ou envio. O usuário pode pedir a prévia em texto antes da geração.
+Produce an A4 PDF without logos, with selectable text, for whoever will decide or operate. Deliver a local file and a direct link. A report request does not authorize application changes, a commit, publishing or sending. The user can ask for a text preview before generation.
 
-## Defina o conteúdo
+## Define the content
 
-1. Identifique o objeto na conversa, no plano, no diff, na revisão ou nos documentos fornecidos. Para “a funcionalidade que acabamos de fazer”, comece pela entrega mais recente da conversa e confira-a no projeto. Se houver mais de um alvo plausível e a escolha mudar o relatório, esclareça o alvo. Não misture alterações locais de outras tarefas.
-2. Identifique o leitor e sua próxima decisão. Na falta de indicação, escreva para a área usuária em linguagem direta. Uma página costuma bastar para uma mudança pequena. Expanda conforme as decisões, regras e instruções necessárias. Não crie uma capa vazia.
-3. Distinga o que foi proposto, implementado, testado e efetivamente disponibilizado. Confirme nomes de telas, botões, colunas, caminhos, permissões, limites e horários em fontes confiáveis. Não deduza implantação pelo commit. Se só houver plano, indique “Proposta” no título e descreva o comportamento previsto. Se não houver evidência do caminho de uso, descreva o fluxo conhecido e indique o que precisa de confirmação.
-4. Use a referência visual fornecida para entender estrutura e nível de detalhe. Não reproduza marcas, nomes privados, assinaturas, logotipos ou informações pessoais do exemplo. Respeite o idioma do público. Para exemplos inventados, indique dados simulados em todas as páginas. Para material real, nunca invente números, resultados, responsáveis ou economia de tempo. Informe período, unidade e origem dos indicadores quando relevantes. Sem medições, explique o que cada indicador permite conferir.
-5. Use um título específico derivado do resultado para o leitor, como “Conferência de repasses” ou “Cadastro de dependentes”. Escreva subtítulos que respondam às dúvidas reais da área. Evite “Introdução”, “Funcionalidade 1”, jargão de desenvolvimento e promessas sem evidência.
+1. Identify the subject from the conversation, plan, diff, review or documents provided. For "the feature we just built", start with the most recent delivery in the conversation and check it in the project. If there is more than one plausible target and the choice changes the report, clarify the target. Do not mix in local changes from other tasks.
+2. Identify the reader and their next decision. Without an indication, write for the business area in plain language. One page is usually enough for a small change. Expand as the necessary decisions, rules and instructions require. Do not create an empty cover.
+3. Distinguish what was proposed, implemented, tested and actually made available. Confirm names of screens, buttons, columns, paths, permissions, limits and times in reliable sources. Do not infer deployment from the commit. If there is only a plan, put "Proposal" in the title and describe the expected behavior. Without evidence of the usage path, describe the known flow and state what needs confirmation.
+4. Use the visual reference provided to understand structure and level of detail. Do not reproduce brands, private names, signatures, logos or personal information from the example. Respect the audience's language. For invented examples, state simulated data on every page. For real material, never invent numbers, results, owners or time savings. State the period, unit and origin of indicators when relevant. Without measurements, explain what each indicator lets the reader check.
+5. Use a specific title derived from the outcome for the reader, such as "Payout reconciliation" or "Dependent registration". Write subheadings that answer the area's real questions. Avoid "Introduction", "Feature 1", development jargon and promises without evidence.
 
-## Escolha os blocos
+## Choose the blocks
 
-| Leitor ou tarefa | Conteúdo útil |
+| Reader or task | Useful content |
 |---|---|
-| Gestão ou projeto inteiro | Resultado principal, alcance, mudanças por área, estado da entrega, evidências, riscos ou decisão pendente. |
-| Operação | Quem pode usar, pré-requisitos, entradas, o que a ferramenta calcula ou verifica, como interpretar o retorno e quando agir. |
-| Implantação técnica | Versão e escopo, integrações e contratos, testes executados e lacunas, efeitos de implantação e recuperação. |
-| Mudança de fluxo | Passos em ordem, com ações e resultado esperado. Termine com uma conferência que o leitor possa repetir. |
-| Correção transparente, sem ação do usuário | Comportamento anterior e atual, impacto e exemplo de verificação. Dispense o tutorial. |
+| Management or whole project | Main result, reach, changes by area, delivery state, evidence, risks or pending decision. |
+| Operations | Who can use it, prerequisites, inputs, what the tool calculates or checks, how to interpret the output and when to act. |
+| Technical deployment | Version and scope, integrations and contracts, tests run and gaps, deployment effects and recovery. |
+| Flow change | Steps in order, with actions and expected result. End with a check the reader can repeat. |
+| Transparent fix, no user action | Previous and current behavior, impact and a verification example. Skip the tutorial. |
 
-Para um guia de uso, indique onde começar e quem tem acesso. Em cada passo, use um verbo, o nome real da ação e o sinal de sucesso. Destaque rótulos da interface. Inclua como sair de um erro comum. Para exceções, prefira uma tabela “Situação / Ação recomendada”. Não cubra todas as áreas por obrigação. Mostre apenas as verificações relevantes ao público.
+For a usage guide, state where to start and who has access. In each step, use a verb, the action's real name and the sign of success. Highlight interface labels. Include how to get out of a common error. For exceptions, prefer a "Situation / Recommended action" table. Do not cover every area out of obligation. Show only the checks relevant to the audience.
 
-## Gerar localmente
+## Generate locally
 
-Use o [exemplo de entrada](../assets/report-example.json) para conhecer o formato. Crie um JSON UTF-8 específico da entrega em diretório temporário privado. Não envie dados do projeto para um conversor externo. Execute o [gerador](../scripts/report.py) com caminhos absolutos, a partir de qualquer diretório.
+Use the [input example](../assets/report-example.json) to learn the format. Create a UTF-8 JSON specific to the delivery in a private temporary directory. Do not send project data to an external converter. Run the [generator](../scripts/report.py) with absolute paths, from any directory.
 
 ```text
-uv run --no-project --script "<pasta da skill>/scripts/report.py" "<entrada.json>" "<destino.pdf>"
+uv run --no-project --script "<skill folder>/scripts/report.py" "<input.json>" "<output.pdf>"
 ```
 
-O script declara a dependência ReportLab via PEP 723. O uv pode baixá-la na primeira execução. Sem uv, use um ambiente isolado já disponível com Python 3.10+ e a versão declarada de ReportLab. Não adicione pacotes à aplicação. Use o destino pedido ou a pasta de entregas existente. Na ausência de convenção, escolha um nome descritivo como `conferencia-de-repasses-2026-11.pdf` na pasta de trabalho. O diretório deve existir. Em caso de conflito, escolha outro nome. Remova os arquivos temporários criados para a geração após conferir o PDF, preservando as fontes fornecidas.
+The script declares its ReportLab dependency through PEP 723. uv may download it on the first run. Without uv, use an isolated environment already available with Python 3.10+ and the declared ReportLab version. Do not add packages to the application. Use the requested destination or the existing deliverables folder. Without a convention, choose a descriptive name such as `payout-reconciliation-2026-11.pdf` in the working folder. The directory must exist. In a conflict, choose another name. Remove temporary files created for generation after checking the PDF, keeping the sources provided.
 
-### Formato do JSON
+### JSON format
 
 ```json
 {
-  "title": "Exportação de pedidos",
-  "header": "Operações / Pedidos",
-  "footer": "Exemplo ilustrativo",
+  "title": "Order export",
+  "header": "Operations / Orders",
+  "footer": "Illustrative example",
   "sections": [{
-    "label": "Orientação de uso",
-    "lead": "A exportação considera os pedidos selecionados pelo filtro.",
+    "label": "Usage guide",
+    "lead": "The export covers the orders selected by the filter.",
     "blocks": [
-      {"heading": "Como gerar o arquivo"},
+      {"heading": "How to generate the file"},
       {"steps": [
-        {"title": "Escolha o período", "detail": "Aplique o filtro em **Pedidos** e confira a quantidade exibida."},
-        {"title": "Exporte", "detail": "Selecione **Exportar CSV** e compare o número de pedidos no arquivo com o da tela."}
+        {"title": "Choose the period", "detail": "Apply the filter under **Orders** and check the count shown."},
+        {"title": "Export", "detail": "Select **Export CSV** and compare the number of orders in the file with the one on screen."}
       ]}
     ]
   }]
 }
 ```
 
-- `title` e `sections` são obrigatórios. `header`, `footer` e `date` são opcionais. A data de emissão usa o dia local ou uma data explícita em formato AAAA-MM-DD. Identifique o período analisado no conteúdo.
-- A primeira seção usa o título do documento. Cada seção seguinte começa em página nova e exige seu próprio `title`. Os campos `label` e `lead` são opcionais. Para manter o texto em sequência, use blocos na mesma seção.
-- Cada elemento de `blocks` tem uma chave. `heading` e `text` recebem texto. `bullets` recebe uma lista de frases. `steps` recebe itens com `title` e `detail`. Os números são automáticos. Em `text` e `detail` use `**destaque**` para rótulos curtos. `note` recebe `title` e `text`.
-- `table` recebe `columns` e `rows` com duas a cinco colunas de texto. Formate valores e unidades antes de gerar. `widths` define pesos relativos. `right` lista índices a partir de zero para alinhar números à direita. As tabelas repetem o cabeçalho nas páginas seguintes.
-- `split` representa duas parcelas positivas da mesma medida, com uma lista de dois objetos contendo `label` e `value` numérico. O gráfico calcula os percentuais. Não compare unidades diferentes nem use valores fictícios em relatório real.
+- `title` and `sections` are required. `header`, `footer`, `date`, `date_format` and `decimal_comma` are optional. The issue date uses the local day or an explicit date in YYYY-MM-DD format. Identify the period analyzed in the content.
+- Match the audience's conventions. `date_format` takes a `strftime` pattern such as `%d/%m/%Y` and defaults to `%Y-%m-%d`. Set `decimal_comma` to `true` for chart percentages such as 33,3%.
+- The first section uses the document title. Each following section starts on a new page and requires its own `title`. The `label` and `lead` fields are optional. To keep text in sequence, use blocks in the same section.
+- Each element of `blocks` has one key. `heading` and `text` take text. `bullets` takes a list of sentences. `steps` takes items with `title` and `detail`. Numbers are automatic. In `text` and `detail` use `**highlight**` for short labels. `note` takes `title` and `text`.
+- `table` takes `columns` and `rows` with two to five text columns. Format values and units before generating. `widths` sets relative weights. `right` lists zero-based indexes for right-aligned numbers. Tables repeat the header on following pages.
+- `split` represents two positive parts of the same measure, with a list of two objects containing `label` and a numeric `value`. The chart calculates the percentages. Do not compare different units or use fictitious values in a real report.
 
-## Conferência antes de entregar
+## Check before delivering
 
-- Recalcule totais e percentuais. Confronte as instruções com o fluxo verificado. Em exemplos, deixe claras as premissas. Remova dados identificáveis e informações desnecessárias.
-- Abra o PDF ou renderize as páginas com uma ferramenta local disponível. Confira títulos, acentos, paginação, tabelas, passos em ordem, rodapés, quebras ruins e se o arquivo pode ser lido sem o chat. Encurte células ou divida blocos muito altos quando necessário. Gere novamente em um arquivo livre e confira o resultado final.
-- Se só puder extrair texto, informe que a inspeção visual ficou pendente. Entregue o link do PDF e uma síntese curta, com lacunas que afetem a leitura. Não confunda a validação do documento com um teste da ferramenta descrita.
+- Recalculate totals and percentages. Compare the instructions with the verified flow. In examples, make the assumptions clear. Remove identifiable data and unnecessary information.
+- Open the PDF or render the pages with an available local tool. Check titles, accents, pagination, tables, ordered steps, footers, bad breaks and whether the file can be read without the chat. Shorten cells or split very tall blocks when needed. Generate again into a free file name and check the final result.
+- If you can only extract text, report that visual inspection is pending. Deliver the PDF link and a short summary, with gaps that affect reading. Do not confuse validating the document with testing the tool it describes.

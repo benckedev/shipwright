@@ -1,28 +1,28 @@
-# Consistência de dados e migrações
+# Data consistency and migrations
 
-## Descubra antes de modelar
+## Discover before modeling
 
-Compare migrations recentes, definição do ORM, esquema versionado, seeds e consultas reais do módulo. Identifique a fonte que governa o esquema e o comando que gera artefatos. Verifique motor e versão. Não use credenciais de produção nem altere o banco para descobrir seu formato.
+Compare recent migrations, the ORM definition, the versioned schema, seeds and real queries in the module. Identify the source that governs the schema and the command that generates artifacts. Check the engine and version. Do not use production credentials or change the database to discover its format.
 
-Registre o padrão observado para tabelas ou coleções, caixa e pluralização, IDs, vínculos, cardinalidade, escopo de tenant, nulabilidade, defaults, datas, precisão, estados, exclusão, auditoria, índices, constraints e sequência das migrations. Cite dois objetos análogos quando possível. Preserve nomes legados, inclusive quando divergirem da API. Use o mecanismo de mapeamento existente. Não edite migrations já aplicadas ou compartilhadas.
+Record the observed pattern for tables or collections, case and pluralization, IDs, relationships, cardinality, tenant scope, nullability, defaults, dates, precision, states, deletion, auditing, indexes, constraints and migration sequence. Cite two analogous objects when possible. Preserve legacy names, even when they differ from the API. Use the existing mapping mechanism. Do not edit migrations already applied or shared.
 
-Exemplo: se o banco usa `Pedido.ClienteId`, a API usa `clienteId` e o domínio usa `Cliente`, siga o mapeamento atual. Não crie `cliente_id` como segunda representação do mesmo vínculo. Não duplique tabelas ou enumerações para contornar diferenças de nomenclatura.
+Example: if the database uses `Order.CustomerId`, the API uses `customerId` and the domain uses `Customer`, follow the current mapping. Do not create `customer_id` as a second representation of the same relationship. Do not duplicate tables or enums to work around naming differences.
 
-## Padrão sugerido somente para banco relacional novo sem convenções
+## Suggested default only for a new relational database without conventions
 
-- Use o idioma do domínio e `snake_case` minúsculo para identificadores SQL. Prefira tabelas no plural, chave primária `id`, vínculo `<entidade>_id`. Escolha uma estratégia de IDs por contexto e mantenha tipos compatíveis nas referências. Evite palavras reservadas e identificadores que dependam de aspas.
-- Se o gerador não nomear constraints, use nomes determinísticos como `pk_orders`, `fk_orders_customer_id`, `uq_orders_account_id_external_id`, `ck_orders_amount_nonnegative` e `idx_orders_customer_id_created_at`. Confira limites do motor e colisões por truncamento. Nomeie migrations pelo mecanismo da ferramenta e pela intenção, como `add_external_id_to_orders`.
-- Expresse invariantes no banco quando suportado. Escolha conscientemente nulabilidade, unicidade, checks, regras de exclusão e defaults. Use valores monetários exatos com moeda e escala explícitas. Diferencie instante, data civil e horário local. Para instantes, preserve a semântica de fuso e normalize na fronteira. Só adicione auditoria e exclusão lógica se exigidas pelo domínio.
-- Para documentos e eventos, preserve chaves de partição, formato de identificadores, versão do contrato, validação e política de retenção. Planeje leitura de versões antigas e comportamento em duplicatas. Adapte o desenho ao acesso predominante.
+- Use the domain language and lowercase `snake_case` for SQL identifiers. Prefer plural tables, primary key `id` and relationship `<entity>_id`. Choose one ID strategy per context and keep compatible types in references. Avoid reserved words and identifiers that depend on quotes.
+- If the generator does not name constraints, use deterministic names such as `pk_orders`, `fk_orders_customer_id`, `uq_orders_account_id_external_id`, `ck_orders_amount_nonnegative` and `idx_orders_customer_id_created_at`. Check engine limits and collisions from truncation. Name migrations using the tool's mechanism and the intent, such as `add_external_id_to_orders`.
+- Express invariants in the database when supported. Choose nullability, uniqueness, checks, deletion rules and defaults deliberately. Use exact monetary values with explicit currency and scale. Distinguish an instant, a calendar date and a local time. For instants, preserve time zone semantics and normalize at the boundary. Add auditing and soft deletion only if the domain requires them.
+- For documents and events, preserve partition keys, identifier format, contract version, validation and retention policy. Plan for reading old versions and for behavior on duplicates. Fit the design to the predominant access pattern.
 
-## Integridade, concorrência e custo
+## Integrity, concurrency and cost
 
-1. Escreva o invariante e o cenário que poderia violá-lo. Para referência externa única por conta, use unicidade em `(account_id, external_id)` quando aplicável. Impeça também vínculos entre contas por chaves compostas ou mecanismo equivalente. Confira a semântica de nulos do motor. Teste mesma conta, contas diferentes e corrida de duas gravações.
-2. Defina fronteira transacional, comportamento de repetição, falha parcial e retentativa. Um teste de existência anterior à gravação não garante unicidade sob concorrência. Evite efeitos externos duplicados após retry. Parametrize consultas e limite privilégios.
-3. Derive índices de filtros, ordenação, junções, seletividade e consultas observadas. Confira índices equivalentes e custo de escrita. Use plano estimado primeiro. PostgreSQL executa o comando com `EXPLAIN ANALYZE`. Use execução real somente em ambiente seguro e representativo. Meça antes e depois quando houver alegação de desempenho.
+1. Write down the invariant and the scenario that could violate it. For an external reference unique per account, use uniqueness on `(account_id, external_id)` when applicable. Also prevent links across accounts with composite keys or an equivalent mechanism. Check the engine's null semantics. Test the same account, different accounts and a race between two writes.
+2. Define the transaction boundary, repeat behavior, partial failure and retries. An existence check before the write does not guarantee uniqueness under concurrency. Avoid duplicated external effects after a retry. Parameterize queries and limit privileges.
+3. Derive indexes from filters, ordering, joins, selectivity and observed queries. Check equivalent indexes and write cost. Use the estimated plan first. PostgreSQL executes the statement with `EXPLAIN ANALYZE`. Use real execution only in a safe, representative environment. Measure before and after when claiming performance.
 
-## Evolução segura
+## Safe evolution
 
-- Para mudanças incompatíveis, prefira expandir, migrar e só então retirar o formato anterior. Adicione o novo campo de forma compatível, faça backfill reiniciável em lotes, confira contagens e invariantes, mude os leitores, observe e retire o legado em entrega autorizada separada.
-- Verifique tamanho, locks, tempo, compatibilidade com versão anterior do aplicativo, backups e estratégia de recuperação. Não assuma que DDL é transacional ou que desfazer uma migration recupera dados. Interrompa antes de perda, truncamento ou quebra de contrato sem autorização explícita.
-- Em instância descartável compatível, teste criação do zero e atualização de uma versão anterior com dados sintéticos. Verifique dados pré-existentes, constraints, duplicatas, órfãos, rollback ou recuperação por nova migration e consistência com ORM e contratos. Registre o que não pôde ser ensaiado. Nunca trate teste com outro motor como prova de equivalência.
+- For incompatible changes, prefer to expand, migrate and only then remove the old format. Add the new field compatibly, run a restartable backfill in batches, check counts and invariants, switch readers, observe, and remove the legacy in a separate authorized delivery.
+- Check size, locks, time, compatibility with the previous application version, backups and the recovery strategy. Do not assume that DDL is transactional or that undoing a migration recovers data. Stop before loss, truncation or a contract break without explicit authorization.
+- On a compatible disposable instance, test creation from scratch and an upgrade from an earlier version with synthetic data. Check preexisting data, constraints, duplicates, orphans, rollback or recovery by a new migration, and consistency with the ORM and contracts. Record what could not be rehearsed. Never treat a test on another engine as proof of equivalence.

@@ -1,31 +1,31 @@
-# Performance baseada em evidência
+# Evidence-based performance
 
-Use em `perf` ou para sustentar uma alegação de ganho. Em diagnóstico apenas, entregue o gargalo observado ou hipóteses verificáveis e o plano de medição. Respeite pedidos de leitura. Em revisão de diff, diferencie risco estimado de regressão medida.
+Use for `perf` or to support a claimed gain. For diagnosis only, deliver the observed bottleneck or verifiable hypotheses and the measurement plan. Respect read-only requests. In a diff review, distinguish estimated risk from measured regression.
 
-## Escolha a medida antes de editar
+## Choose the measure before editing
 
-Defina operação, população, unidade, direção desejada, melhora mínima útil e limites aceitáveis para outros custos. Use requisitos e orçamentos do projeto. Sem limite acordado, explicite a premissa e relate apenas o que os dados sustentam. Não invente um SLA.
+Define the operation, population, unit, desired direction, minimum useful improvement and acceptable limits for other costs. Use the project's requirements and budgets. Without an agreed limit, make the assumption explicit and report only what the data supports. Do not invent an SLA.
 
-| Superfície | Métrica possível | Conferir em paralelo |
+| Surface | Possible metric | Check alongside |
 |---|---|---|
-| API ou serviço | Latência p95 sob carga fixa com amostra suficiente | Erros, vazão, CPU, filas e resposta equivalente |
-| Banco | Tempo e consultas por operação | Volume, plano, índices, conexões, bloqueios e escrita pelo [guia de dados](data.md) |
-| Interface | Tempo até conteúdo útil ou resposta à interação | Esperas em série, bytes transferidos, fluidez e acessibilidade no mesmo dispositivo e rede |
-| CLI, lote ou worker | Tempo total ou itens por segundo | Arranque, pico de memória, erros, ordem e igualdade da saída |
+| API or service | p95 latency under fixed load with a sufficient sample | Errors, throughput, CPU, queues and equivalent response |
+| Database | Time and queries per operation | Volume, plan, indexes, connections, locks and writes, using the [data guide](data.md) |
+| Interface | Time to useful content or interaction response | Serial waits, bytes transferred, smoothness and accessibility on the same device and network |
+| CLI, batch or worker | Total time or items per second | Startup, peak memory, errors, order and identical output |
 
-## Comparação reproduzível
+## Reproducible comparison
 
-1. Reproduza a carga com dados sintéticos representativos em ambiente seguro. Registre versões, comandos, infraestrutura, tamanho e distribuição dos dados, concorrência, duração, aquecimento, repetições e estado do cache. Use ferramentas já disponíveis. Evite carga em serviços reais.
-2. Meça a base antes de editar. Localize o gargalo por perfil, traço, contagem ou plano. Se a hipótese não explicar a medição, revise-a antes de otimizar. Preserve alterações locais ao comparar revisões.
-3. Altere uma causa por vez. Verifique equivalência das saídas, erros e efeitos persistidos. Repita a mesma carga na candidata, alternando base e candidata quando viável. Separe execuções frias e aquecidas. Registre amostras e dispersão além da medida principal. Não estime percentis de cauda com poucas observações.
-4. Compare valores absolutos na mesma unidade. Informe variação percentual somente com base diferente de zero, indicando se maior ou menor é melhor. Diferencie a mudança da métrica do benefício para o usuário.
+1. Reproduce the load with representative synthetic data in a safe environment. Record versions, commands, infrastructure, data size and distribution, concurrency, duration, warm-up, repetitions and cache state. Use tools already available. Avoid loading real services.
+2. Measure the baseline before editing. Locate the bottleneck with a profile, trace, count or plan. If the hypothesis does not explain the measurement, revise it before optimizing. Preserve local changes when comparing revisions.
+3. Change one cause at a time. Check that outputs, errors and persisted effects are equivalent. Repeat the same load on the candidate, alternating baseline and candidate when feasible. Separate cold and warm runs. Record samples and dispersion beyond the main measure. Do not estimate tail percentiles from few observations.
+4. Compare absolute values in the same unit. Report a percentage change only with a nonzero baseline, stating whether higher or lower is better. Distinguish the metric change from the benefit to the user.
 
-## Decisão
+## Decision
 
-| Resultado | Conduta |
+| Result | Action |
 |---|---|
-| Diferença reproduzível, meta satisfeita, comportamento preservado e custos dentro dos limites | Relate o ganho no cenário medido e siga os demais critérios de entrega. |
-| Resultado dentro do ruído, amostra insuficiente ou ambientes incompatíveis | Marque a avaliação inconclusiva e o aceite dependente como BLOCKED. Identifique a menor medição que falta. |
-| Meta descumprida de forma demonstrável, regressão funcional ou custo acima do limite | Marque FAIL e rejeite a otimização. Menor latência com erros acima do limite é regressão. |
+| Reproducible difference, target met, behavior preserved and costs within limits | Report the gain in the measured scenario and follow the remaining delivery criteria. |
+| Result within noise, insufficient sample or incompatible environments | Mark the assessment inconclusive and the dependent acceptance as BLOCKED. Identify the smallest missing measurement. |
+| Target demonstrably missed, functional regression or cost above the limit | Mark FAIL and reject the optimization. Lower latency with errors above the limit is a regression. |
 
-Só avance para commit de otimização ou PR se demonstrar o ganho e respeitar todos os limites. Preserve trabalho do usuário. Resuma hipótese, revisões, carga, medida da base e da candidata, variação, custos, decisão e referência reproduzível. Se a memória permitir gravação nessa tarefa, registre apenas o resumo pertinente conforme o [guia de memória](memory.md).
+Proceed to an optimization commit or PR only if you demonstrate the gain and respect every limit. Preserve the user's work. Summarize the hypothesis, revisions, load, baseline and candidate measures, change, costs, decision and reproducible reference. If memory allows writes for this task, record only the relevant summary following the [memory guide](memory.md).

@@ -1,61 +1,61 @@
-# Branches e pull requests
+# Branches and pull requests
 
-Consulte as regras de contribuição, restrições de nomes, automações da CI e exemplos recentes do repositório. Respeite convenções próprias, inclusive prefixos obrigatórios, chaves de ticket, idioma, branch de integração e modelo de PR ou merge request. Os padrões abaixo cobrem as decisões que o projeto deixar em aberto.
+Check the repository's contribution rules, naming restrictions, CI automations and recent examples. Respect its own conventions, including mandatory prefixes, ticket keys, language, integration branch and the PR or merge request template. The defaults below cover the decisions the project leaves open.
 
-## Nome da branch
+## Branch name
 
-Use um subconjunto de [Conventional Branch 1.1.0](https://conventionalbranch.org/pt-br/). Prefira `tipo/descricao-curta` em inglês. Com um ticket confirmado, use `tipo/id-descricao-curta`. Por exemplo, para `ORD-142`, use `feat/ord-142-export-filtered-orders`. Preserve a chave original no PR para a integração com o rastreador.
+Use a subset of [Conventional Branch 1.1.0](https://conventionalbranch.org/). Prefer `type/short-description` in English. With a confirmed ticket, use `type/id-short-description`. For example, for `ORD-142`, use `feat/ord-142-export-filtered-orders`. Keep the original key in the PR so it integrates with the tracker.
 
-| Intenção | Branch | Título do PR |
+| Intent | Branch | PR title |
 |---|---|---|
-| Plano da feature | `chore/plan-order-export` | `docs(orders): define CSV export acceptance criteria` |
-| Funcionalidade | `feat/export-filtered-orders` | `feat(orders): export filtered orders as CSV` |
-| Correção | `fix/prevent-duplicate-orders` | `fix(orders): prevent duplicate submissions` |
-| Correção urgente em produção | `hotfix/restore-checkout` | `fix(checkout): restore card payments` |
-| Desempenho | `chore/reuse-search-index` | `perf(search): reuse the index across queries` |
-| Refatoração | `chore/extract-tax-calculation` | `refactor(billing): extract tax calculation` |
-| Preparação de versão | `release/v1.2.0` | `chore(release): prepare version 1.2.0` |
+| Feature plan | `chore/plan-order-export` | `docs(orders): define CSV export acceptance criteria` |
+| Feature | `feat/export-filtered-orders` | `feat(orders): export filtered orders as CSV` |
+| Fix | `fix/prevent-duplicate-orders` | `fix(orders): prevent duplicate submissions` |
+| Urgent production fix | `hotfix/restore-checkout` | `fix(checkout): restore card payments` |
+| Performance | `chore/reuse-search-index` | `perf(search): reuse the index across queries` |
+| Refactoring | `chore/extract-tax-calculation` | `refactor(billing): extract tax calculation` |
+| Version preparation | `release/v1.2.0` | `chore(release): prepare version 1.2.0` |
 
-- Escolha pelo objetivo da entrega. Use `chore/` para manutenção, testes, documentação, build e CI. Reserve `hotfix/` e `release/` para os fluxos correspondentes do projeto. Confira se esses nomes disparam publicação automática antes de enviar a branch.
-- Use letras ASCII minúsculas, números e hífens entre palavras. Reserve pontos para versões. Não repita separadores, não os deixe nas extremidades e use uma única barra. Evite nomes pessoais, informações confidenciais e rótulos vagos como `ajustes`.
-- Confirme a base da tarefa e verifique as branches existentes. Reaproveite a atual quando pertencer ao trabalho e tiver a base correta. Preserve o nome de branches existentes. Em caso de colisão com outra entrega, escolha um nome mais específico. Nunca sobrescreva uma referência.
-- Antes de criar, confira a convenção e execute `git check-ref-format --branch <nome>` com o nome proposto. O Git verifica a sintaxe da referência. A convenção de nomes exige uma conferência adicional.
+- Choose by the goal of the delivery. Use `chore/` for maintenance, tests, documentation, build and CI. Reserve `hotfix/` and `release/` for the project's corresponding flows. Check whether these names trigger automatic publishing before pushing the branch.
+- Use lowercase ASCII letters, numbers and hyphens between words. Reserve dots for versions. Do not repeat separators or leave them at the ends, and use a single slash. Avoid personal names, confidential information and vague labels such as `adjustments`.
+- Confirm the base of the task and check existing branches. Reuse the current one when it belongs to the work and has the right base. Keep the names of existing branches. If a name collides with another delivery, choose a more specific one. Never overwrite a reference.
+- Before creating, check the convention and run `git check-ref-format --branch <name>` on the proposed name. Git checks the reference syntax. The naming convention needs a separate check.
 
-## Abertura do PR
+## Opening the PR
 
-1. Confirme autorização para enviar a branch e abrir PR. Um pedido para redigir ou simular um PR termina com o texto na conversa. Modo local não cria PR, inclusive rascunho remoto.
-2. Verifique repositório e branch de origem e destino, inclusive em forks. Compare os commits exclusivos da entrega e o diff desde o ancestral comum, por exemplo com `git log <base>..HEAD` e `git diff <base>...HEAD` usando a referência correta e atual. Confira se a revisão validada corresponde ao que será enviado. Resolva divergências antes de publicar. Evite PR vazio, mudanças alheias e segredos.
-3. Procure um PR aberto para a mesma origem e base. Se for a mesma entrega, atualize-o e preserve contribuições humanas. Se o destino ou objetivo divergir, esclareça a divergência antes de criar outro. Depois de erro de rede ou resposta incerta, consulte o estado remoto antes de repetir a operação.
-4. Prepare o título e a descrição conforme a seção abaixo. Envie somente a branch autorizada. Abra o PR pronto para revisão quando atender aos critérios da entrega. Use rascunho quando solicitado ou previsto pelo projeto e identifique o que falta. O rascunho não dispensa os requisitos de publicação acordados.
-5. Confirme na plataforma a URL, a base, a origem, o SHA e o estado de revisão. Acompanhe a CI desse SHA. Se houver novos commits, atualize a descrição, as evidências e o estado das verificações. A autorização para abrir PR não inclui merge.
+1. Confirm authorization to push the branch and open a PR. A request to draft or simulate a PR ends with the text in the conversation. Local mode creates no PR, not even a remote draft.
+2. Check the repository and the source and target branches, including in forks. Compare the commits unique to the delivery and the diff since the common ancestor, for example with `git log <base>..HEAD` and `git diff <base>...HEAD` using the correct, current reference. Check that the validated revision matches what will be pushed. Resolve discrepancies before publishing. Avoid empty PRs, unrelated changes and secrets.
+3. Look for an open PR with the same source and base. If it is the same delivery, update it and preserve human contributions. If the target or goal differs, clarify the difference before creating another. After a network error or uncertain response, check the remote state before repeating the operation.
+4. Prepare the title and description following the section below. Push only the authorized branch. Open the PR ready for review when it meets the delivery criteria. Use a draft when requested or expected by the project, and state what is missing. A draft does not waive the agreed publishing requirements.
+5. Confirm the URL, base, source, SHA and review state on the platform. Follow the CI for that SHA. If there are new commits, update the description, evidence and check status. Authorization to open a PR does not include merging.
 
-## Título e descrição
+## Title and description
 
-Antes de classificar o PR, compare o efeito do diff com o requisito. Se o diff sugerir regressão e a intenção estiver incerta, sinalize o bloqueio, descreva o comportamento anterior e o novo com um exemplo e marque o título como provisório na conversa. Não apresente um defeito como feature confirmada. Não publique uma entrega bloqueada.
+Before classifying the PR, compare the effect of the diff with the requirement. If the diff suggests a regression and the intent is unclear, flag the blocker, describe the previous and new behavior with an example, and mark the title as provisional in the conversation. Do not present a defect as a confirmed feature. Do not publish a blocked delivery.
 
-Escreva o título pela mudança observável do conjunto, usando o [guia de commits](commits.md). Preserve o sinal `!` em mudanças incompatíveis e explique a migração no corpo e no squash. Prefira um PR pequeno com um único objetivo, conforme as [práticas de revisão do GitHub](https://docs.github.com/en/pull-requests/concepts/helping-others-review-your-changes).
+Write the title from the observable change as a whole, using the [commit guide](commits.md). Keep the `!` marker on incompatible changes and explain the migration in the body and the squash. Prefer a small PR with a single goal, following [GitHub's review practices](https://docs.github.com/en/pull-requests/concepts/helping-others-review-your-changes).
 
-Procure o modelo aplicável na plataforma e no repositório, inclusive em `.github/PULL_REQUEST_TEMPLATE/`, `.github/pull_request_template.md`, `docs/`, na raiz ou em `.gitlab/merge_request_templates/`. Preencha os campos relevantes e marque apenas verificações executadas. Preserve as seções obrigatórias. Sem modelo, use o exemplo abaixo como referência de conteúdo e adapte ao idioma da equipe.
+Look for the applicable template on the platform and in the repository, including `.github/PULL_REQUEST_TEMPLATE/`, `.github/pull_request_template.md`, `docs/`, the root or `.gitlab/merge_request_templates/`. Fill in the relevant fields and tick only checks that were run. Keep mandatory sections. Without a template, use the example below as a content reference and adapt it to the team's language.
 
 ```markdown
-## Problema
-Uma nova tentativa após timeout podia registrar o mesmo pedido duas vezes.
+## Problem
+Retrying after a timeout could record the same order twice.
 
-## Mudança
-A API reaproveita o pedido quando recebe a mesma chave para a mesma conta.
+## Change
+The API reuses the order when it receives the same key for the same account.
 
-## Como validar
-Envie duas requisições com a mesma chave e conta. Ambas devem devolver
-o mesmo ID. Repita em outra conta e confirme que o ID é diferente.
+## How to validate
+Send two requests with the same key and account. Both should return
+the same ID. Repeat with another account and confirm the ID is different.
 
-## Evidências
-O teste de regressão falhou antes da correção e passou depois.
-O teste de isolamento entre contas passou no banco local.
+## Evidence
+The regression test failed before the fix and passed after it.
+The account isolation test passed on the local database.
 
-## Risco
-Clientes que não enviam a chave continuam sujeitos a duplicação.
+## Risk
+Clients that do not send the key can still create duplicates.
 
 Refs: #142
 ```
 
-Use apenas resultados e vínculos reais. Separe passos sugeridos de testes executados e informe lacunas. Inclua comparação antes/depois em perf, evidência visual em UI quando disponível e reversão para mudanças de risco. Remova seções opcionais vazias. Use referência neutra para entregas parciais. Reserve `Closes #142` para o PR que resolve integralmente a issue quando o fechamento automático for desejado e compatível com a base.
+Use only real results and links. Separate suggested steps from tests that were run, and report gaps. Include a before/after comparison for perf, visual evidence for UI when available, and rollback for risky changes. Remove empty optional sections. Use a neutral reference for partial deliveries. Reserve `Closes #142` for the PR that fully resolves the issue, when automatic closing is wanted and compatible with the base.

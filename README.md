@@ -2,187 +2,170 @@
 
 # Shipwright
 
-**Do diagnóstico à entrega, com revisão independente e evidência em cada etapa.**
+**From diagnosis to delivery, with independent review and evidence at every step.**
 
-Uma skill em português para **Claude Code** e **Codex**, com 20 comandos e 11 agentes especializados.
+A development workflow skill for AI coding agents, with 20 commands and 11 specialized roles.
 
-[![Testes](https://github.com/benckedev/shipwright/actions/workflows/tests.yml/badge.svg)](https://github.com/benckedev/shipwright/actions/workflows/tests.yml)
-[![Versão](https://img.shields.io/github/v/release/benckedev/shipwright?label=vers%C3%A3o)](https://github.com/benckedev/shipwright/releases)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![Tests](https://github.com/benckedev/shipwright/actions/workflows/tests.yml/badge.svg)](https://github.com/benckedev/shipwright/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/benckedev/shipwright)](https://github.com/benckedev/shipwright/releases)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Instalação](#instalação) · [Primeiros passos](#primeiros-passos) · [Comandos](#comandos) · [Agentes](#agentes) · [Memória](#memória-local) · [Segurança](#segurança-e-privacidade)
+[Install](#install) · [Getting started](#getting-started) · [Commands](#commands) · [Roles](#roles) · [Memory](#local-memory) · [Security](#security-and-privacy)
 
 </div>
 
-> **English:** Shipwright is a development workflow skill for Claude Code and Codex. It covers discovery, planning, implementation, independent review, defensive security and delivery. Its instructions are written in Portuguese, and the agent is told to answer in your language.
+## Why
 
-## Por que usar
+Coding agents tend to jump straight into code, ignore the project's conventions and say they are done without proof. Shipwright gives them a process:
 
-Agentes de código costumam partir direto para a implementação, ignorar as convenções do projeto e declarar que terminaram sem provar. O Shipwright dá a eles um processo:
+- **Understands before editing.** Looks for precedents in your code and follows the names, folders and contracts already there.
+- **Matches rigor to risk.** A local tweak gets a focused test. Payments, authentication and sensitive data get separate reviewers and a recovery plan.
+- **Separates author from reviewer.** Distinct roles implement, review and validate.
+- **Shows evidence.** Tells apart what was proposed, tested locally and verified in CI.
+- **Stops where you agreed.** By default it ends with a local commit. Push, PR, merge and deploy need your authorization.
+- **Remembers decisions.** Picks up work in another conversation without asking the same questions again.
 
-- **Entende antes de editar.** Procura precedentes no seu código e segue os nomes, pastas e contratos que já existem.
-- **Ajusta o rigor ao risco.** Um ajuste local recebe um teste focado. Pagamentos, autenticação e dados sensíveis recebem revisores separados e plano de recuperação.
-- **Separa quem faz de quem revisa.** Papéis distintos para implementar, revisar e validar.
-- **Mostra evidências.** Diferencia o que foi proposto, testado localmente e verificado na CI.
-- **Para no limite combinado.** Por padrão, termina em um commit local. Push, PR, merge e deploy dependem da sua autorização.
-- **Lembra das decisões.** Retoma o trabalho em outra conversa sem repetir perguntas já respondidas.
+The instructions are in English. The agent is told to answer in your language.
 
-## Instalação
+## Install
 
 ```sh
 npx skills add benckedev/shipwright --skill "*" -g
 ```
 
-Escolha os agentes na tela e **abra uma nova sessão**. O comando instala a skill principal e os 20 atalhos para todos os seus projetos. Sem o `-g`, instala só no projeto atual. Você precisa do [Node.js](https://nodejs.org).
+Pick your agents and **start a new session**. This installs the main skill and its 20 shortcuts for all your projects. Drop `-g` to install only in the current project. You need [Node.js](https://nodejs.org).
+
+It works with agents that support the [Agent Skills](https://agentskills.io) format.
 
 ```sh
-npx skills update -g   # atualiza as skills instaladas globalmente
-npx skills remove -g   # escolhe quais remover
+npx skills update -g   # update your global skills
+npx skills remove -g   # choose which ones to remove
 ```
 
-A memória local e os relatórios em PDF também usam o [uv](https://docs.astral.sh/uv/getting-started/installation/) ou Python 3.10+. Sem eles, o restante funciona normalmente.
+Local memory and PDF reports also use [uv](https://docs.astral.sh/uv/getting-started/installation/) or Python 3.10+. Everything else works without them.
 
 <details>
-<summary><strong>Instalação completa, com os 11 agentes registrados</strong></summary>
+<summary><strong>Manual install</strong></summary>
 
-Pelo `npx`, os papéis especializados funcionam como instruções que o agente principal repassa. O instalador abaixo registra cada um no Claude Code ou no Codex e, no Claude Code, restringe os revisores a ferramentas de leitura. Requer uv ou Python 3.11+.
-
-```sh
-git clone https://github.com/benckedev/shipwright.git
-cd shipwright
-uv run --no-project --script install.py --target claude
-```
-
-Troque `claude` por `codex` ou `both`. Sem uv, use `python3 install.py --target claude` ou, no Windows, `py -3 install.py --target claude`.
-
-- **Prévia:** acrescente `--preview` para ver as mudanças sem gravar.
-- **Atualizar:** rode `git pull` e repita a instalação.
-- **Remover:** acrescente `--uninstall`. A memória local é mantida.
-- **Sem terminal:** baixe o ZIP em [Releases](https://github.com/benckedev/shipwright/releases/latest), extraia e abra `Instalar.cmd` no Windows ou `Instalar.command` no macOS.
-
-O instalador grava em `~/.claude` ou `~/.codex`, ou no perfil definido em `CLAUDE_CONFIG_DIR` ou `CODEX_HOME`. Ele não sobrescreve arquivos que você editou.
+Download the [latest release](https://github.com/benckedev/shipwright/releases/latest) and copy every folder inside `skills/` to your agent's skills directory. Keep the folders side by side: the shortcuts point to the main skill.
 
 </details>
 
-> [!NOTE]
-> Use só um dos métodos em cada cliente. Para trocar, remova a instalação anterior primeiro.
+## Getting started
 
-## Primeiros passos
-
-Abra o cliente na pasta do seu projeto e conheça o terreno, sem alterar arquivos:
+Open your agent in the project folder and get to know the terrain, without changing files:
 
 ```text
-/shipwright-init Mapeie a estrutura, as convenções e os testes.
+/shipwright-init Map the structure, conventions and tests.
 ```
 
-Depois, diga o que você quer. O Shipwright escolhe o caminho:
+Then say what you want. Shipwright picks the route:
 
 ```text
-/shipwright Corrija a duplicação de pedidos quando o cliente tenta pagar de novo.
+/shipwright Fix the duplicate orders created when a customer retries a payment.
 ```
 
-Ou conduza etapa por etapa:
+Or go step by step:
 
 ```text
-/shipwright-plan Quero exportar os pedidos filtrados em CSV.
-/shipwright-feature Implemente a primeira entrega do plano, só com commit local.
-/shipwright-pr Redija o título e a descrição. Não publique.
+/shipwright-plan I want to export filtered orders as CSV.
+/shipwright-feature Implement the first delivery of the plan, local commit only.
+/shipwright-pr Draft the title and description. Do not publish.
 ```
 
 > [!TIP]
-> No Codex, troque a primeira `/` por `$`, como em `$shipwright-plan`.
+> Some agents use a prefix other than `/`. You can also just ask: "Use shipwright to plan an order export."
 
-## Comandos
+## Commands
 
-| | Comando | O que faz |
+| | Command | What it does |
 |---|---|---|
-| **Entender** | `init` | Mapeia estrutura, tecnologias e convenções |
-| | `doctor` | Diagnostica ambiente e ferramentas, sem instalar |
-| | `status` | Mostra progresso e pendências |
-| | `resume` | Confere o estado atual e retoma uma tarefa |
-| **Construir** | `plan` | Pesquisa e define requisitos e entregas, sem código |
-| | `feature` | Desenvolve uma funcionalidade em partes pequenas |
-| | `quick` | Faz uma alteração pontual |
-| | `fix` | Encontra a causa, corrige e testa a regressão |
-| **Melhorar** | `perf` | Mede antes e depois de otimizar |
-| | `refactor` | Reorganiza preservando o comportamento |
-| | `simplify` | Aponta complexidade desnecessária |
-| **Verificar** | `review` | Revisa o diff por prioridade, sem editar |
-| | `test` | Planeja e executa testes |
-| | `validate` | Confere a versão contra os critérios de aceite |
-| | `security` | Revisa controles e dependências, em leitura |
-| | `pentest` | Planeja a avaliação defensiva em laboratório isolado |
-| **Entregar** | `commit` | Confere o diff e registra um commit local |
-| | `pr` | Prepara o PR e publica quando autorizado |
-| | `release` | Propõe versão, notas e reversão |
-| | `report` | Gera um relatório em PDF |
+| **Understand** | `init` | Maps structure, technologies and conventions |
+| | `doctor` | Diagnoses the environment and tools, without installing |
+| | `status` | Shows progress and open items |
+| | `resume` | Checks the current state and resumes a task |
+| **Build** | `plan` | Researches and defines requirements and deliveries, no code |
+| | `feature` | Develops a feature in small parts |
+| | `quick` | Makes a small, targeted change |
+| | `fix` | Finds the cause, fixes it and tests the regression |
+| **Improve** | `perf` | Measures before and after optimizing |
+| | `refactor` | Reorganizes while preserving behavior |
+| | `simplify` | Points out unnecessary complexity |
+| **Verify** | `review` | Reviews the diff by priority, without editing |
+| | `test` | Plans and runs tests |
+| | `validate` | Checks the version against acceptance criteria |
+| | `security` | Reviews controls and dependencies, read-only |
+| | `pentest` | Plans a defensive assessment in an isolated lab |
+| **Deliver** | `commit` | Checks the diff and records a local commit |
+| | `pr` | Prepares the PR and publishes it when authorized |
+| | `release` | Proposes version, notes and rollback |
+| | `report` | Generates a PDF report |
 
-Use com hífen, como `/shipwright-fix`, ou com espaço, como `/shipwright fix`.
+Use the shortcut, as in `/shipwright-fix`, or the main skill with the command, as in `/shipwright fix`.
 
-### Relatórios para quem não lê código
+### Reports for people who don't read code
 
-O `report` transforma uma entrega em um PDF para a gestão ou a operação, com passo a passo quando fizer sentido.
+`report` turns a delivery into a PDF for management or operations, with a step-by-step guide when it makes sense.
 
-![Duas páginas de um relatório de exemplo, com dados simulados](docs/exemplo-relatorio.png)
+![Two pages of an example report, with simulated data](docs/report-example.png)
 
-## Agentes
+## Roles
 
-| Agente | Responsabilidade |
+| Role | Responsibility |
 |---|---|
-| `researcher` | Precedentes no código, histórico e referências |
-| `architect` | Requisitos, contratos e divisão das entregas |
-| `designer` | Interação, estados e acessibilidade |
-| `dev` | Implementação, testes e build |
-| `qa` | Estratégia de testes e lacunas de cobertura |
-| `reviewer` | Revisão do diff |
-| `validator` | Validação dos critérios de aceite |
-| `appsec` | Ameaças e controles da aplicação |
-| `supply-chain` | Dependências, build e CI |
-| `pentest` | Escopo defensivo e análise de evidências |
-| `release` | Versão, notas e recuperação |
+| `researcher` | Precedents in the code, history and references |
+| `architect` | Requirements, contracts and how to split deliveries |
+| `designer` | Interaction, states and accessibility |
+| `dev` | Implementation, tests and build |
+| `qa` | Test strategy and coverage gaps |
+| `reviewer` | Diff review |
+| `validator` | Validation of acceptance criteria |
+| `appsec` | Application threats and controls |
+| `supply-chain` | Dependencies, build and CI |
+| `pentest` | Defensive scope and evidence analysis |
+| `release` | Version, notes and recovery |
 
-Na instalação completa do Claude Code, `qa`, `reviewer`, `appsec`, `supply-chain`, `pentest` e `release` recebem somente ferramentas de leitura.
+If your agent supports subagents, Shipwright delegates these roles according to risk. Otherwise, it runs separate passes and tells you the review was not independent. Read-only limits are instructions: your agent's permissions are what enforce them.
 
-## Memória local
+## Local memory
 
-O Shipwright guarda resumos curtos de decisões, convenções e progresso para continuar o trabalho em outra conversa. **Ela vem ativada** e fica no seu computador, em `~/.shipwright/`, sem sincronização externa.
+Shipwright keeps short summaries of decisions, conventions and progress so it can continue in another conversation. **It is on by default** and stays on your computer, in `~/.shipwright/`, with no external synchronization.
 
-| Para | Peça no chat |
+| To | Ask in the chat |
 |---|---|
-| Não gravar nesta conversa | “Sem salvar” |
-| Desligar no projeto | “Desative a memória neste projeto” |
-| Apagar um item | “Esqueça a decisão X” |
-| Apagar tudo do projeto | “Apague toda a memória deste projeto” |
+| Skip saving in this conversation | "Don't save" |
+| Turn it off for the project | "Turn off memory in this project" |
+| Delete one item | "Forget decision X" |
+| Delete everything for the project | "Delete all memory for this project" |
 
-O banco é SQLite sem criptografia própria. Um filtro recusa formatos comuns de credencial, CPF e e-mail, mas é parcial: não grave dados sigilosos. Detalhes no [guia de memória](skills/shipwright/references/memory.md).
+The database is SQLite without its own encryption. A filter rejects common formats of credentials, email addresses and some personal identifiers, but it is partial, so keep confidential data out. See the [memory guide](skills/shipwright/references/memory.md).
 
-## Segurança e privacidade
+## Security and privacy
 
-- O `install.py` usa só a biblioteca padrão do Python, não pede administrador e grava apenas no perfil do cliente escolhido.
-- O gerador de PDF baixa o ReportLab pelo uv na primeira execução.
-- O `pentest` é defensivo: não explora sistemas reais nem coleta credenciais.
-- Skills orientam um agente que pode executar comandos. Leia o conteúdo antes de instalar e mantenha as permissões do cliente adequadas ao seu projeto.
+- The memory script uses only the Python standard library and makes no network calls.
+- The PDF generator downloads ReportLab through uv on its first run.
+- `pentest` is defensive: it does not exploit real systems or collect credentials.
+- Skills guide an agent that can run commands. Read the content before installing and keep your agent's permissions appropriate for your project.
 
-Encontrou uma vulnerabilidade? Veja [SECURITY.md](SECURITY.md).
+Found a vulnerability? See [SECURITY.md](SECURITY.md).
 
-## Estrutura
+## Structure
 
 ```text
 skills/shipwright/
-├── SKILL.md        Rotas e regras principais
-├── references/     Guias carregados conforme a tarefa
-├── agents/         Definição dos 11 agentes
-├── scripts/        Memória local e gerador de PDF
-└── assets/         Lista de comandos e exemplo de relatório
-skills/shipwright-*/ Atalhos, como shipwright-fix
-evals/              Testes e cenários de avaliação
-install.py          Instalador para Claude Code e Codex
+├── SKILL.md            Routes and main rules
+├── references/         Guides loaded as the task requires
+├── roles/              Instructions for the 11 roles
+├── scripts/            Local memory and PDF generator
+└── assets/             Command list and example report
+skills/shipwright-*/    Shortcuts, such as shipwright-fix
+evals/                  Tests and evaluation scenarios
 ```
 
-## Contribuir
+## Contributing
 
-Sugestões e correções são bem-vindas. Comece pelo [guia de contribuição](CONTRIBUTING.md) e veja o [histórico de versões](CHANGELOG.md).
+Suggestions and fixes are welcome. Start with the [contribution guide](CONTRIBUTING.md) and see the [changelog](CHANGELOG.md).
 
-## Licença
+## License
 
-[MIT](LICENSE). Use, adapte e compartilhe. Este é um projeto independente, sem vínculo com a Anthropic ou a OpenAI.
+[MIT](LICENSE). Use it, adapt it and share it.

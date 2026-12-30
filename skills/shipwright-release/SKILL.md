@@ -1,10 +1,10 @@
 ---
 name: shipwright-release
-description: "Atalho do Shipwright. Preparar versão, notas e reversão."
+description: "Shipwright shortcut. Prepare version, notes and rollback."
 disable-model-invocation: true
 ---
 
-Leia a [skill principal](../shipwright/SKILL.md) a partir da pasta deste atalho. Se ela não
-estiver instalada, avise o usuário e indique `npx skills add benckedev/shipwright`.
-Execute somente a rota `release` com o pedido do usuário. Resolva as referências a partir
-da pasta da skill principal. Preserve os limites e as autorizações da conversa.
+Read the [main skill](../shipwright/SKILL.md) from this shortcut's folder. If it is not
+installed, tell the user and suggest `npx skills add benckedev/shipwright`.
+Run only the `release` route with the user's request. Resolve references from the main
+skill's folder. Preserve the limits and authorizations of the conversation.

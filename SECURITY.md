@@ -1,5 +1,5 @@
-# Segurança
+# Security
 
-Não abra uma issue pública para relatar uma vulnerabilidade. Use [Report a vulnerability](https://github.com/benckedev/shipwright/security/advisories/new) para enviar um relato privado com a versão, os passos para reproduzir e o impacto. Não inclua credenciais nem dados reais.
+Do not open a public issue to report a vulnerability. Use [Report a vulnerability](https://github.com/benckedev/shipwright/security/advisories/new) to send a private report with the version, steps to reproduce and impact. Do not include credentials or real data.
 
-As correções são feitas na versão mais recente.
+Fixes are made in the latest version.

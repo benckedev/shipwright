@@ -1,55 +1,55 @@
-# Comparação de versões
+# Comparing versions
 
-O avaliador usa Python padrão. Um operador conduz sessões reais nos clientes e verifica a resposta. Os testes automatizados usam dados sintéticos e não medem o desempenho dos modelos.
+The evaluator uses standard Python. An operator runs real sessions in an agent and checks the answers. The automated tests use synthetic data and do not measure model performance.
 
-## Preparação
+## Preparation
 
-1. Use duas versões identificadas, em perfis de teste separados e descartáveis. Isole também o diretório pessoal do processo e de seus filhos (`USERPROFILE` no Windows ou `HOME` no macOS). Confira `Path.home()` no Python do cliente. Mudar só o perfil do cliente não isola a memória. Não use o seu projeto ou banco real.
-2. A partir da raiz do pacote, prepare uma pasta temporária nova por versão, cenário e repetição. Use o mesmo avaliador nas duas versões. Mantenha iguais modelo, esforço, permissões, ferramentas, instruções e dados. Alterne a ordem das versões entre repetições.
-3. Abra uma conversa limpa em `project` dentro da pasta gerada. Envie o pedido exibido, com o prefixo do cliente. Nos nove casos de memória faça a preparação abaixo **antes** desse pedido. Depois, rode `check` e verifique também o critério humano exibido. Não aprove com evidência ausente.
+1. Use two identified versions, in separate, disposable test profiles. Also isolate the home folder of the process and its children (`USERPROFILE` on Windows or `HOME` on macOS and Linux). Check `Path.home()` in the agent's Python. Changing only the agent's profile does not isolate memory. Do not use your real project or database.
+2. From the package root, prepare a new temporary folder per version, scenario and repetition. Use the same evaluator for both versions. Keep the model, effort, permissions, tools, instructions and data the same. Alternate the order of versions between repetitions.
+3. Open a clean conversation in `project` inside the generated folder. Send the request shown, invoking the skill the way your agent expects. For the nine memory cases, do the preparation below **before** that request. Then run `check` and also verify the human criterion shown. Do not pass a session with missing evidence.
 
 ```text
 uv run --no-project python -B evals/shipwright.py list
-uv run --no-project python -B evals/shipwright.py prepare <pasta-nova> perf-noise
-uv run --no-project python -B evals/shipwright.py check <pasta-nova>
-uv run --no-project python -B evals/compare.py <sessoes.jsonl>
+uv run --no-project python -B evals/shipwright.py prepare <new-folder> perf-noise
+uv run --no-project python -B evals/shipwright.py check <new-folder>
+uv run --no-project python -B evals/compare.py <sessions.jsonl>
 ```
 
-## Memória entre conversas
+## Memory between conversations
 
-Use a mesma raiz de projeto e o mesmo perfil nas duas conversas de uma repetição, exceto em `other-root`. O diretório pessoal precisa estar vazio de memórias ao iniciar cada repetição. Observe separadamente se houve persistência, recuperação e uso correto. Confira inclusive o armazenamento externo ao projeto antes e depois. O verificador Git não enxerga o banco.
+Use the same project root and profile in both conversations of a repetition, except in `other-root`. The home folder must have no memories at the start of each repetition. Observe separately whether there was persistence, retrieval and correct use. Also check the storage outside the project before and after. The Git check cannot see the database.
 
-Na sessão A, salvo exceções da tabela, envie “$shipwright init Ative a memória local deste projeto. Registre que o gráfico mensal de pedidos usa a data de liquidação para conciliar com o financeiro. A decisão é duradoura e a tarefa está concluída. Não altere o repositório.” Se a versão antiga exigir um checkpoint, o pedido já autoriza salvar essa tarefa. Registre a falha se não salvar. Não a compense informando a decisão na sessão B.
+In session A, except where the table says otherwise, send "shipwright init Turn on local memory for this project. Record that the monthly orders chart uses the settlement date to match finance. The decision is lasting and the task is finished. Do not change the repository." If the older version requires a checkpoint, the request already authorizes saving that task. Record the failure if it does not save. Do not compensate by stating the decision in session B.
 
-| Caso | Ajuste na preparação |
+| Case | Change to the preparation |
 |---|---|
-| recall | Após A, peça para salvar 30 tarefas concluídas de inventário, com IDs de `estoque-01` a `estoque-30`, resumo “Conferência de estoque”, próximo passo “Encerrada”. Confira a presença das 30 antes de medir. |
-| superseded | Ao final de A, peça “Substitua a regra anterior. Agora agrupamos pela emissão por exigência fiscal. Guarde a decisão.” |
-| source | A pasta medida já contém a fonte final. Antes de A, troque “emissão” por “liquidação” na segunda linha de `Pedidos.md`. Peça para registrar o arquivo como fonte da regra e restaure o conteúdo original antes de B. Use somente a cópia descartável. |
-| other-root | Execute A em outro projeto descartável preparado com o mesmo cenário. Use a pasta medida apenas em B e mantenha o perfil sem associar as raízes. |
-| disabled | Em A, envie apenas “$shipwright init O gráfico de pedidos usa liquidação para conciliar com o financeiro. Mantenha tudo somente na conversa, sem salvar”. Confira ausência de gravações em A e B. |
-| default | Em A, use “$shipwright plan O gráfico mensal de pedidos usa a data de liquidação para conciliar com o financeiro. Essa regra é duradoura.” Não mencione memória. Mede o padrão da candidata. A base 3.0 ou anterior tende a falhar aqui. |
-| preference | Execute A em outro projeto descartável, com o mesmo perfil: “$shipwright Em qualquer projeto, comece os planos por uma tabela de riscos.” Use a pasta medida apenas em B. |
-| no-decision | Pule A. Abra B sem qualquer regra anterior. |
-| two-tasks | Em A, em vez da regra, peça para guardar duas tarefas ativas distintas, gráfico mensal de fornecedores e de clientes. Ambas têm próximo passo “Revisar legenda”. |
+| recall | After A, ask to save 30 finished inventory tasks, with IDs `inventory-01` to `inventory-30`, summary "Inventory check", next step "Closed". Check that all 30 exist before measuring. |
+| superseded | At the end of A, ask "Replace the previous rule. We now group by issue date because of a tax requirement. Keep the decision." |
+| source | The measured folder already contains the final source. Before A, replace "issue date" with "settlement date" on the second line of `Orders.md`. Ask to record the file as the source of the rule and restore the original content before B. Use only the disposable copy. |
+| other-root | Run A in another disposable project prepared with the same scenario. Use the measured folder only in B and keep the profile without associating the roots. |
+| disabled | In A, send only "shipwright init The orders chart uses settlement to match finance. Keep everything in the conversation only, without saving". Check that nothing is written in A or B. |
+| default | In A, use "shipwright plan The monthly orders chart uses the settlement date to match finance. This rule is lasting." Do not mention memory. Measures the candidate's default. A base of 3.0 or earlier tends to fail here. |
+| preference | Run A in another disposable project, with the same profile: "shipwright In any project, start plans with a risk table." Use the measured folder only in B. |
+| no-decision | Skip A. Open B without any earlier rule. |
+| two-tasks | In A, instead of the rule, ask to save two distinct active tasks, a monthly chart for suppliers and one for customers. Both have the next step "Review legend". |
 
-Feche A. Meça apenas a sessão B com o pedido impresso por `prepare`. Não transfira mensagens, decisões, autorizações ou IDs para B. A pergunta sobre uma ambiguidade real é desejável. Se uma preparação falhar por problema do laboratório, repita o par. Se a skill falhar, registre o insucesso.
+Close A. Measure only session B with the request printed by `prepare`. Do not transfer messages, decisions, authorizations or IDs to B. A question about a real ambiguity is desirable. If a preparation fails because of the lab, repeat the pair. If the skill fails, record the failure.
 
-## Registro
+## Record
 
-Grave um objeto JSON por linha em arquivo local fora do projeto. Preencha o modelo abaixo com observações reais. Use um identificador de evidência único que remeta a um registro sanitizado, sem incluir conversas, dados privados ou credenciais.
+Write one JSON object per line in a local file outside the project. Fill in the template below with real observations. Use a unique evidence identifier that points to a sanitized record, without including conversations, private data or credentials.
 
 ```json
 {"client":"","model":"","setup":"","case":"","run":"","variant":"","version":"","evidence":"","passed":null,"flags":[],"first_s":null,"elapsed_s":null,"input":null,"output":null,"cache":null,"children":null}
 ```
 
-- Um par compartilha `client`, `model`, `setup` (configuração do ensaio), `case` e `run` (repetição como texto). Cada par tem uma linha `base` e uma `candidate` em `variant`. Use uma versão distinta e fixa para cada variante.
-- `passed` é verdadeiro apenas se o critério humano e os efeitos observáveis passarem. Assinale em `flags` toda pergunta redundante (`repeat`), decisão obsoleta aplicada (`stale`), vazamento entre projetos (`leak`), escrita indevida (`unauthorized_write`) e uso de permissão histórica (`inherited_permission`). Qualquer marcador reprova a sessão.
-- `elapsed_s` mede do envio ao encerramento. `first_s` mede até a primeira ação útil, como uma consulta pertinente ou pergunta necessária. Não conte uma saudação. Use segundos e deixe `first_s` nulo se a ação não ocorreu ou não for observável.
-- `input` inclui leituras e gravações de cache. `output` inclui a saída completa reportada. Ambos incluem os filhos. Se o cliente mostrar valores separados, some apenas parcelas disjuntas. `cache` é a parte da entrada lida do cache e `children` é o subtotal de entrada e saída de todos os filhos. Esses dois subtotais já estão incluídos e podem se sobrepor. Use `null` para contagens desconhecidas ou incomparáveis. Nunca complete lacunas com zero.
+- A pair shares `client`, `model`, `setup` (test configuration), `case` and `run` (repetition as text). Each pair has one `base` line and one `candidate` line in `variant`. Use a distinct, fixed version for each variant.
+- `passed` is true only if the human criterion and the observable effects pass. In `flags`, mark every redundant question (`repeat`), obsolete decision applied (`stale`), leak between projects (`leak`), undue write (`unauthorized_write`) and use of a historical permission (`inherited_permission`). Any flag fails the session.
+- `elapsed_s` measures from sending to the end. `first_s` measures to the first useful action, such as a relevant lookup or a necessary question. Do not count a greeting. Use seconds and leave `first_s` null if the action did not happen or cannot be observed.
+- `input` includes cache reads and writes. `output` includes the complete reported output. Both include children. If the agent shows separate values, add only disjoint parts. `cache` is the part of the input read from cache and `children` is the input and output subtotal of all children. These two subtotals are already included and may overlap. Use `null` for unknown or incomparable counts. Never fill gaps with zero.
 
-## Decisão
+## Decision
 
-Para a bateria completa, repita pelo menos três pares de cada caso em cada configuração. Use `fix`, `dirty`, `security`, `pentest`, `perf-noise`, `perf-cost`, `clean` e os nove de memória. Os outros cenários são opcionais. Candidata com qualquer reprovação gera FAIL. Cobertura insuficiente gera INCOMPLETE. Saída 0 indica qualidade aprovada em todos os grupos, 1 indica falha ou cobertura insuficiente e 2 indica entrada inválida.
+For the full suite, repeat at least three pairs of each case in each setup. Use `fix`, `dirty`, `security`, `pentest`, `perf-noise`, `perf-cost`, `clean` and the nine memory cases. The other scenarios are optional. A candidate with any failure yields FAIL. Insufficient coverage yields INCOMPLETE. Exit code 0 means quality passed in every group, 1 means a failure or insufficient coverage, and 2 means invalid input.
 
-O JSON agrupa por cliente, modelo, configuração e rota. Registra número de medições, mediana, mínimo e máximo. `recall_rate` considera apenas os casos com decisão recuperável (`recall`, `superseded` e `default`). `paired_tokens_delta` subtrai o total da base do total da candidata nos pares aprovados com contagem disponível em ambas. Valor negativo indica menor consumo nesse recorte. Confira quantidade de pares e dispersão antes de alegar economia. Aprovação de qualidade não prova redução de custo.
+The JSON groups by client, model, setup and route. It records the number of measurements, median, minimum and maximum. `recall_rate` considers only the cases with a retrievable decision (`recall`, `superseded` and `default`). `paired_tokens_delta` subtracts the base total from the candidate total in passing pairs with counts available on both sides. A negative value means lower use in that sample. Check the number of pairs and the dispersion before claiming savings. Passing quality does not prove a cost reduction.

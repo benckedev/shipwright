@@ -1,10 +1,10 @@
 ---
 name: shipwright-doctor
-description: "Atalho do Shipwright. Diagnosticar o ambiente e as ferramentas."
+description: "Shipwright shortcut. Diagnose the environment and tools."
 disable-model-invocation: true
 ---
 
-Leia a [skill principal](../shipwright/SKILL.md) a partir da pasta deste atalho. Se ela não
-estiver instalada, avise o usuário e indique `npx skills add benckedev/shipwright`.
-Execute somente a rota `doctor` com o pedido do usuário. Resolva as referências a partir
-da pasta da skill principal. Preserve os limites e as autorizações da conversa.
+Read the [main skill](../shipwright/SKILL.md) from this shortcut's folder. If it is not
+installed, tell the user and suggest `npx skills add benckedev/shipwright`.
+Run only the `doctor` route with the user's request. Resolve references from the main
+skill's folder. Preserve the limits and authorizations of the conversation.

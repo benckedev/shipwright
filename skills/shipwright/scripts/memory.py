@@ -25,19 +25,22 @@ SENSITIVE = re.compile(
     r'authorization|cookie|database_url)\s*[:=]|gh[pousr]_[\w]{15,}|'
     r'sk-[\w-]{20,}|AKIA[A-Z0-9]{16}|github_pat_\w{20,}|glpat-[\w-]{15,}|npm_\w{20,}|'
     r'xox[a-z]-[\w-]{10,}|[sr]k_live_\w{10,}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.[\w-]{10,}\.)')
-PERSONAL = re.compile(r'(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b(?!git@)[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b')
+# Brazilian CPF, US SSN and email addresses.
+PERSONAL = re.compile(r'(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{3}-\d{2}-\d{4}\b|\b(?!git@)[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b')
 READ = {'list', 'show', 'recall'}
 WRITE = {'save', 'forget', 'enable', 'disable', 'forget-project', 'forget-preferences'}
 PREFIX = 'decision:'
 PERSONAL_PREFIX = 'preference:'
 MAX_SIZE = 32768
+# English and Portuguese, the languages of existing databases.
+STOP = {'a', 'an', 'and', 'for', 'in', 'of', 'on', 'the', 'to', 'o', 'e', 'do', 'de', 'da', 'em', 'para'}
 
 
 def storage(root):
     key = hashlib.sha256(os.fsencode(os.path.normcase(str(root)))).hexdigest()
     path = Path.home().resolve() / '.shipwright' / 'projects' / (key + '.sqlite3')
     if path.resolve() != path or path.is_relative_to(root):
-        raise ValueError('Armazenamento precisa ficar fora do projeto, sem redirecionamento.')
+        raise ValueError('Storage must stay outside the project, without redirection.')
     return path
 
 
@@ -45,7 +48,7 @@ def location(root=None):
     """Current folder if already known, else its nearest Git root below the home directory."""
     start = (root or Path.cwd()).resolve(strict=True)
     if not start.is_dir():
-        raise ValueError('Raiz de projeto inválida.')
+        raise ValueError('Invalid project root.')
     path = storage(start)
     if path.exists():
         return path
@@ -61,15 +64,15 @@ def location(root=None):
 def personal_location():
     path = Path.home().resolve() / '.shipwright' / 'preferences.sqlite3'
     if path.resolve() != path:
-        raise ValueError('Armazenamento pessoal não pode ser redirecionado.')
+        raise ValueError('Personal storage cannot be redirected.')
     return path
 
 
 def check_key(key):
     if not isinstance(key, str) or not re.fullmatch(r'(decision:|preference:)?[a-z0-9][a-z0-9-]{0,63}', key):
-        raise ValueError('Identificador inválido.')
+        raise ValueError('Invalid identifier.')
     if SENSITIVE.search(key) or PERSONAL.search(key):
-        raise ValueError('Possível segredo no identificador.')
+        raise ValueError('Possible secret in the identifier.')
 
 
 def validate(key, record):
@@ -79,46 +82,46 @@ def validate(key, record):
         allowed = DECISION
         required = {'summary', 'state', 'reason', 'sources', 'origin', 'module'}
         if record.get('state') not in ('active', 'candidate', 'superseded'):
-            raise ValueError('Estado de decisão inválido.')
+            raise ValueError('Invalid decision state.')
         if record.get('origin') not in ('user', 'document', 'observed', 'legacy'):
-            raise ValueError('Origem inválida.')
+            raise ValueError('Invalid origin.')
         if record['origin'] == 'legacy' and record['state'] == 'active':
-            raise ValueError('Confirme a origem da decisão legada antes de ativar.')
+            raise ValueError('Confirm the origin of the legacy decision before activating it.')
     elif key.startswith(PERSONAL_PREFIX):
         allowed, required = PREFERENCE, {'summary', 'state', 'origin'}
         if record.get('state') not in ('active', 'candidate') or record.get('origin') not in ('user', 'observed'):
-            raise ValueError('Estado ou origem de preferência inválidos.')
+            raise ValueError('Invalid preference state or origin.')
         if record['origin'] == 'observed' and record['state'] == 'active':
-            raise ValueError('Só o usuário confirma uma preferência observada.')
+            raise ValueError('Only the user can confirm an observed preference.')
     else:
         allowed, required = TASK, {'summary', 'next', 'state'}
         if record.get('state') not in ('active', 'blocked', 'done'):
-            raise ValueError('Estado de tarefa inválido.')
+            raise ValueError('Invalid task state.')
     if record.keys() - allowed or required - record.keys():
-        raise ValueError('Campos desconhecidos ou obrigatórios ausentes.')
+        raise ValueError('Unknown fields or missing required fields.')
     for name, value in record.items():
         if name == 'round':
             if type(value) is not int or not 0 <= value <= 3:
-                raise ValueError('Rodada inválida.')
+                raise ValueError('Invalid round.')
             continue
         values = [value] if name in SCALAR else value
         if not isinstance(values, list) or len(values) > 40 or (name == 'sources' and not values):
-            raise ValueError('Lista inválida.')
+            raise ValueError('Invalid list.')
         for item in values:
             if not isinstance(item, str) or not item.strip() or len(item) > (160 if name == 'summary' else 600):
-                raise ValueError('Use resumos curtos e não vazios.')
+                raise ValueError('Use short, non-empty text.')
             if SENSITIVE.search(item) or PERSONAL.search(item) or any(ord(c) < 32 for c in item):
-                raise ValueError(f'Possível segredo, dado pessoal ou caractere de controle em {name}. Não salvo.')
+                raise ValueError(f'Possible secret, personal data or control character in {name}. Not saved.')
     data = json.dumps(record, ensure_ascii=False, separators=(',', ':'))
     if len(data.encode()) > MAX_SIZE:
-        raise ValueError('Registro maior que 32 KiB.')
+        raise ValueError('Record larger than 32 KiB.')
     return data
 
 
 def words(text):
     plain = unicodedata.normalize('NFKD', text.casefold())
     clean = ''.join(c for c in plain if not unicodedata.combining(c))
-    return set(re.findall(r'[a-z0-9]+', clean)) - {'a', 'o', 'e', 'do', 'de', 'da', 'em', 'para'}
+    return set(re.findall(r'[a-z0-9]+', clean)) - STOP
 
 
 def score(key, data, module, terms):
@@ -139,7 +142,7 @@ def fetch(db, key):
 
 def view(row):
     if not row:
-        raise ValueError('Registro não encontrado neste projeto.')
+        raise ValueError('Record not found in this project.')
     return dict(version=row['version'], updated=row['updated'], record=json.loads(row['data']))
 
 
@@ -175,7 +178,7 @@ def recall(db, mode, key, module, query, resume, shared):
         key = choose_task(db, out, module, terms)
     if key:
         if key == 'profile' or ':' in key:
-            raise ValueError('Use show para ler perfil, decisão ou preferência por ID.')
+            raise ValueError('Use show to read a profile, decision or preference by ID.')
         task = view(fetch(db, key))
         data = task['record']
         module = data.get('module') or module
@@ -273,22 +276,22 @@ def write_note(db, key, expected, record):
 
 def merge_note(key, old, record, unset):
     if not isinstance(record, dict) or not record:
-        raise ValueError('Envie um objeto JSON não vazio.')
+        raise ValueError('Send a non-empty JSON object.')
     data = json.loads(old['data']) if old else {}
     protected = {'supersedes', 'replaced_by'}
     if 'state' in unset:
-        raise ValueError('Não remova o estado obrigatório.')
+        raise ValueError('The required state cannot be removed.')
     if protected & (record.keys() | set(unset)) or set(unset) & record.keys():
-        raise ValueError('Campos de substituição são automáticos. Não grave e remova o mesmo campo.')
+        raise ValueError('Replacement fields are automatic. Do not set and unset the same field.')
     for field in unset:
         if field not in data:
-            raise ValueError('Campo ausente para remoção.')
+            raise ValueError('Field to remove is missing.')
         del data[field]
     data.update(record)
     if key.startswith(PREFIX):
         data.setdefault('state', 'candidate' if data.get('origin') == 'legacy' else 'active')
         if data['state'] == 'superseded' or (old and old['state'] == 'superseded'):
-            raise ValueError('Decisão substituída é histórica.')
+            raise ValueError('A superseded decision is historical.')
     if key.startswith(PERSONAL_PREFIX):
         data.setdefault('state', 'candidate' if data.get('origin') == 'observed' else 'active')
     return data
@@ -300,12 +303,12 @@ def save(db, key, old, expected, record, unset, replaces, previous):
         check_key(replaces)
         if (not key.startswith(PREFIX) or not replaces.startswith(PREFIX) or old or key == replaces
                 or data.get('state') != 'active'):
-            raise ValueError('Use nova decisão ativa para substituir outra.')
+            raise ValueError('Use a new active decision to replace another.')
         prior = view(fetch(db, replaces))
         if prior['version'] != previous or prior['record']['state'] != 'active':
-            raise ValueError('Confira versão e estado da decisão anterior.')
+            raise ValueError('Check the version and state of the previous decision.')
         if prior['record']['module'] != data.get('module'):
-            raise ValueError('A substituição exige o mesmo módulo.')
+            raise ValueError('A replacement requires the same module.')
         data['supersedes'] = replaces
         write_note(db, replaces, previous, dict(prior['record'], state='superseded', replaced_by=key))
     return write_note(db, key, expected, data)
@@ -317,40 +320,40 @@ def run(action, key=None, expected=None, record=None, *, module='', query='', re
     if key is not None:
         check_key(key)
     if action not in READ | WRITE:
-        raise ValueError('Operação desconhecida.')
+        raise ValueError('Unknown operation.')
     if action == 'save' and not isinstance(record, dict):
-        raise ValueError('Envie um objeto JSON.')
+        raise ValueError('Send a JSON object.')
     if action in ('show', 'save', 'forget') and key is None:
-        raise ValueError('Informe profile, decision:id, preference:id ou o identificador da tarefa.')
+        raise ValueError('Provide profile, decision:id, preference:id or the task identifier.')
     if action not in ('show', 'save', 'forget', 'recall') and key is not None:
-        raise ValueError('Identificador inesperado.')
+        raise ValueError('Unexpected identifier.')
     if from_root and (action != 'recall' or key or resume or not confirm):
-        raise ValueError('Compartilhamento exige recall --from-root RAIZ --confirm sem tarefa.')
+        raise ValueError('Sharing requires recall --from-root ROOT --confirm without a task.')
     if action in ('forget-project', 'forget-preferences') and not confirm:
-        raise ValueError('Esquecimento completo exige --confirm.')
+        raise ValueError('Forgetting everything requires --confirm.')
     if auto and action != 'save':
-        raise ValueError('Atualização automática restrita a save.')
+        raise ValueError('Automatic updates are limited to save.')
     if action != 'save' and (unset or replaces or previous is not None):
-        raise ValueError('Alterações de campos exigem save.')
+        raise ValueError('Field changes require save.')
     if bool(replaces) != (previous is not None):
-        raise ValueError('Use --replaces e --previous juntos.')
+        raise ValueError('Use --replaces and --previous together.')
     if personal and action not in ('list', 'enable', 'disable'):
-        raise ValueError('--global vale para list, enable e disable.')
+        raise ValueError('--global applies to list, enable and disable.')
     if action == 'recall' and key and ':' in key:
-        raise ValueError('Use show para ler decisão ou preferência por ID.')
+        raise ValueError('Use show to read a decision or preference by ID.')
     personal = personal or action == 'forget-preferences' or bool(key and key.startswith(PERSONAL_PREFIX))
     if personal and auto and project_disabled():
-        raise ValueError('Memória desativada neste projeto.')
+        raise ValueError('Memory is disabled in this project.')
     path = personal_location() if personal else location(from_root)
     if action in READ:
         return read(path, action, key, module, query, resume, offset, bool(from_root))
     created = not path.exists()
     if created:
         if action == 'forget':
-            raise ValueError('Registro não encontrado.')
+            raise ValueError('Record not found.')
         if action == 'save':
             if expected != 0 or replaces or unset:
-                raise ValueError('Criação exige objeto e --expect 0.')
+                raise ValueError('Creating requires an object and --expect 0.')
             validate(key, merge_note(key, None, record, unset))
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         # Another client may create the same file first. The transaction below serializes both.
@@ -359,7 +362,7 @@ def run(action, key=None, expected=None, record=None, *, module='', query='', re
         db.execute('PRAGMA secure_delete=ON')
         db.execute('BEGIN IMMEDIATE')
         if auto and policy(db) != 'enabled':
-            raise ValueError('Memória automática desativada.')
+            raise ValueError('Automatic memory is disabled.')
         db.execute('CREATE TABLE IF NOT EXISTS notes (key TEXT PRIMARY KEY, version INTEGER, '
                    'updated TEXT, summary TEXT, state TEXT, data TEXT)')
         db.execute('CREATE INDEX IF NOT EXISTS by_state ON notes(state, updated DESC)')
@@ -371,10 +374,10 @@ def run(action, key=None, expected=None, record=None, *, module='', query='', re
             return dict(removed=count, **set_mode(db, 'disabled'))
         row = fetch(db, key)
         if (row['version'] if row else 0) != expected:
-            raise ValueError('Versão divergente. Releia e reconcilie antes de gravar.')
+            raise ValueError('Version mismatch. Reread and reconcile before writing.')
         if action == 'forget':
             if not row:
-                raise ValueError('Registro não encontrado.')
+                raise ValueError('Record not found.')
             db.execute('DELETE FROM notes WHERE key=?', (key,))
             return {'removed': key}
         result = save(db, key, row, expected, record, unset, replaces, previous)
@@ -391,7 +394,7 @@ def set_mode(db, mode):
 
 def read(path, action, key, module, query, resume, offset, shared):
     if offset < 0:
-        raise ValueError('Deslocamento negativo.')
+        raise ValueError('Negative offset.')
     out = {'mode': 'shared-read-only' if shared else 'enabled', 'decisions': []}
     found = path.exists()
     if found:
@@ -411,7 +414,7 @@ def read(path, action, key, module, query, resume, offset, shared):
         if action == 'list':
             return []
         if key:
-            raise ValueError('Registro não encontrado neste projeto.')
+            raise ValueError('Record not found in this project.')
     if out['mode'] == 'enabled':
         task = out.get('task', {})
         add_preferences(out, ' '.join([query, module, task.get('summary', '')]))
@@ -436,13 +439,13 @@ def main():
     parser.add_argument('--previous', type=int)
     args = parser.parse_args()
     if args.action in ('save', 'forget') and args.expected is None:
-        parser.error('Informe --expect com a versão atual ou 0 para criar.')
+        parser.error('Provide --expect with the current version, or 0 to create.')
     try:
         record = None
         if args.action == 'save':
             raw = sys.stdin.buffer.read(MAX_SIZE + 1)
             if len(raw) > MAX_SIZE:
-                raise ValueError('Registro maior que 32 KiB.')
+                raise ValueError('Record larger than 32 KiB.')
             record = json.loads(raw.decode('utf-8-sig'))
         result = run(record=record, **vars(args))
         print(json.dumps(result, ensure_ascii=True, separators=(',', ':')))

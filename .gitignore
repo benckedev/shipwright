@@ -5,6 +5,5 @@ __pycache__/
 *.sqlite3
 *.pdf
 .DS_Store
-.claude/
-.codex/
-.shipwright-install.json
+.agents/
+skills-lock.json

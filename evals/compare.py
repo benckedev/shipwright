@@ -1,4 +1,4 @@
-"""Compare sessões pareadas do Shipwright. Formato e protocolo em evals/README.md."""
+"""Compare paired Shipwright sessions. Format and protocol in evals/README.md."""
 import argparse
 from collections import defaultdict
 import json
@@ -22,31 +22,31 @@ FIELDS = {*KEYS, 'variant', 'version', 'evidence', 'passed', 'flags', *METRICS}
 
 def validate(row):
     if not isinstance(row, dict) or set(row) != FIELDS:
-        raise ValueError('Campos ausentes ou desconhecidos. Confira o modelo em evals/README.md.')
+        raise ValueError('Missing or unknown fields. Check the template in evals/README.md.')
     for key in (*KEYS, 'variant', 'version', 'evidence'):
         if not isinstance(row[key], str) or not row[key].strip():
-            raise ValueError(f'Identificação inválida em {key}.')
+            raise ValueError(f'Invalid identification in {key}.')
     if row['variant'] not in VARIANTS or row['case'] not in CASES:
-        raise ValueError('Variante ou caso desconhecido.')
+        raise ValueError('Unknown variant or case.')
     if type(row['passed']) is not bool or not isinstance(row['flags'], list):
-        raise ValueError('Informe passed booleano e uma lista flags.')
+        raise ValueError('Provide a boolean passed and a flags list.')
     if any(flag not in FLAGS for flag in row['flags']):
-        raise ValueError('Marcador desconhecido.')
+        raise ValueError('Unknown flag.')
     for key in METRICS:
         n = row[key]
         if n is None and key != 'elapsed_s':
             continue
         types = (float, int) if key.endswith('_s') else (int,)
         if type(n) not in types or n < 0 or (type(n) is float and not isfinite(n)):
-            raise ValueError(f'Medição inválida em {key}.')
+            raise ValueError(f'Invalid measurement in {key}.')
     if row['elapsed_s'] == 0 or (row['first_s'] is not None and row['first_s'] > row['elapsed_s']):
-        raise ValueError('Duração inconsistente.')
+        raise ValueError('Inconsistent duration.')
     if row['cache'] is not None and row['input'] is not None and row['cache'] > row['input']:
-        raise ValueError('Cache já faz parte da entrada.')
+        raise ValueError('Cache is already part of the input.')
     if None not in (row['input'], row['output']):
         total = row['input'] + row['output']
         if total == 0 or (row['children'] is not None and row['children'] > total):
-            raise ValueError('Total de tokens inconsistente.')
+            raise ValueError('Inconsistent token total.')
 
 
 def read_pairs(lines):
@@ -60,17 +60,17 @@ def read_pairs(lines):
             variant = row['variant']
             pair = pairs[tuple(row[k] for k in KEYS)]
             if variant in pair or row['evidence'] in evidence:
-                raise ValueError('Sessão duplicada.')
+                raise ValueError('Duplicate session.')
             if versions.setdefault(variant, row['version']) != row['version']:
-                raise ValueError('Mistura de versões na mesma variante.')
+                raise ValueError('Mixed versions in the same variant.')
             pair[variant] = row
             evidence.add(row['evidence'])
         except ValueError as error:
-            raise ValueError(f'Linha {line_number} — {error}') from error
+            raise ValueError(f'Line {line_number}: {error}') from error
     if not pairs or any(len(pair) != 2 for pair in pairs.values()):
-        raise ValueError('Forneça pares completos de base e candidate com a mesma configuração.')
+        raise ValueError('Provide complete base and candidate pairs with the same setup.')
     if versions['base'] == versions['candidate']:
-        raise ValueError('Use versões distintas.')
+        raise ValueError('Use distinct versions.')
     return pairs, versions
 
 
@@ -123,7 +123,7 @@ def compare(lines):
         group['routes'] = {}
         for route, subset in sorted(routes.items()):
             data = {v: summary([p[v] for p in subset]) for v in VARIANTS}
-            # Compare custo apenas nos mesmos casos aprovados com telemetria completa dos dois lados.
+            # Compare cost only for the same passing cases with complete telemetry on both sides.
             data['paired_tokens_delta'] = stats([
                 total(p['candidate']) - total(p['base']) for p in subset
                 if all(passed(r) and total(r) is not None for r in p.values())

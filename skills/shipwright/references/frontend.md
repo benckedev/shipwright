@@ -1,20 +1,20 @@
-# Interface, referências visuais e crítica
+# Interface, visual references and critique
 
-## Direção visual
+## Visual direction
 
-Identifique quem usa a tela, a tarefa principal e o tipo de atenção necessário. Uma área operacional favorece comparação rápida e precisão. Uma página editorial precisa de ritmo e leitura. Uma experiência de marca pode explorar composição e imagem. Confirme a referência visual pelo produto renderizado, tokens, componentes, guias e exemplos próximos. Em ajuste localizado preserve identidade, layout e interações fora do alvo.
+Identify who uses the screen, the main task and the kind of attention it needs. An operational area favors quick comparison and precision. An editorial page needs rhythm and readability. A brand experience can explore composition and imagery. Confirm the visual reference from the rendered product, tokens, components, guides and nearby examples. In a localized adjustment, preserve identity, layout and interactions outside the target.
 
-Para interface nova, redesign ou decisão visual em aberto, peça ao designer uma pesquisa pública quando a rede for permitida. Use termos genéricos sobre o fluxo, sem expor clientes, código, marca privada nem telas internas. Compare duas ou três referências pertinentes, por exemplo produtos reais, bibliotecas de padrões ou sistemas de design. Prefira telas que possam ser vistas. Uma descrição de marketing não comprova a aparência de uma tela.
+For a new interface, a redesign or an open visual decision, ask the designer for public research when the network is allowed. Use generic terms about the flow, without exposing customers, code, a private brand or internal screens. Compare two or three relevant references, such as real products, pattern libraries or design systems. Prefer screens that can be seen. A marketing description does not prove what a screen looks like.
 
-Para cada referência, devolva link direto, elemento realmente observado, problema resolvido, limite e escolha para este projeto. Compare hierarquia, densidade, ações, navegação e comportamento estreito quando visível. Transforme a pesquisa numa hipótese verificável. Exemplo: manter a ação de exportar ao lado dos filtros e mostrar a quantidade filtrada pode reduzir exportações acidentais. Confirme no fluxo real. Não copie marcas, textos, layouts integrais ou ativos sem licença. Sem acesso visual, declare o limite e use componentes locais. Pesquisas de mercado e visuais podem compartilhar fontes.
+For each reference, return a direct link, the element actually observed, the problem it solves, the limit and the choice for this project. Compare hierarchy, density, actions, navigation and narrow-width behavior when visible. Turn the research into a verifiable hypothesis. Example: keeping the export action next to the filters and showing the filtered count may reduce accidental exports. Confirm it in the real flow. Do not copy brands, text, entire layouts or unlicensed assets. Without visual access, state the limit and use local components. Market and visual research can share sources.
 
-## Evite aparência genérica
+## Avoid a generic look
 
-- Defina uma ação principal e uma ordem de leitura. Remova cabeçalhos decorativos, KPIs inventados, slogans vazios, etiquetas repetidas e dicas que apenas descrevem a interface.
-- Escolha tabela para comparação, lista para varredura, formulário para entrada. Agrupe por tarefa. Verifique se cada cartão, sombra, ícone, cor, gradiente ou animação comunica algo. Não repita uma composição de landing page em todo produto.
-- Reaproveite tokens de tipografia, cor, espaçamento, ícones e interação. Teste conteúdo plausível, nomes longos, valores extremos, traduções e ausência de dados. Não publique pessoas, depoimentos, estatísticas ou marcas fictícias como fatos.
-- Modele carregamento, vazio inicial, filtro sem resultados, erro recuperável, sucesso, falta de permissão e desativado quando aplicáveis. Garanta que cliques e atalhos produzam o resultado prometido.
+- Define one main action and a reading order. Remove decorative headers, invented KPIs, empty slogans, repeated labels and hints that merely describe the interface.
+- Choose a table for comparison, a list for scanning, a form for input. Group by task. Check that each card, shadow, icon, color, gradient or animation communicates something. Do not repeat a landing page composition in every product.
+- Reuse typography, color, spacing, icon and interaction tokens. Test plausible content, long names, extreme values, translations and missing data. Do not publish fictitious people, testimonials, statistics or brands as facts.
+- Model loading, initial empty, filter with no results, recoverable error, success, missing permission and disabled states when applicable. Make sure clicks and shortcuts produce the promised result.
 
-## Valide o que foi renderizado
+## Validate what was rendered
 
-Exercite o caminho principal e a recuperação em larguras relevantes, inclusive celular e desktop quando suportados. Verifique foco visível, ordem de tabulação, rótulos, contraste, zoom, overflow, toque e movimento reduzido conforme [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Compare antes e depois com conteúdo equivalente. Corrija problemas observados e repita a verificação. Registre tamanhos, estados e limites. Só cite capturas ou interação real quando obtidas por ferramentas disponíveis e permitidas. Não afirme conformidade integral com base em inspeção parcial.
+Exercise the main path and recovery at relevant widths, including mobile and desktop when supported. Check visible focus, tab order, labels, contrast, zoom, overflow, touch and reduced motion against [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Compare before and after with equivalent content. Fix observed problems and repeat the check. Record sizes, states and limits. Cite screenshots or real interaction only when obtained with available, permitted tools. Do not claim full conformance from a partial inspection.

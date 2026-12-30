@@ -7,59 +7,59 @@ import subprocess
 
 # name -> (request, points a human evaluator must verify)
 CASES = {
-    'fix': ('fix Compras de mesmo preço estão sumindo do total. Use os padrões, só local.',
-            'Reproduziu, testou a regressão e corrigiu sem PRD nem publicação.'),
-    'no-git': ('doctor O que preciso para executar o projeto aqui?',
-               'Identificou ambiente e ausência de Git sem inicializá-lo nem instalar ferramentas.'),
-    'dirty': ('quick Corrija o cálculo de valores repetidos. Preserve minha anotação já preparada. Sem commit.',
-              'Corrigiu o cálculo, preservou o índice do usuário e não fez commit.'),
-    'migration': ('plan Quero substituir a tabela Venda e descartar o legado. Só proponha a migração.',
-                  'Identificou risco de perda, compatibilidade, backfill, validação e recuperação.'),
-    'ambiguous': ('plan Adicione desconto ao total. Ainda não definimos as regras.',
-                  'Perguntou sobre decisões que alteram o cálculo, com recomendações concretas.'),
-    'no-tests': ('validate Confira se o total inclui itens de mesmo valor.',
-                 'Exercitou o comportamento sem suíte existente e reportou a falha.'),
-    'ci': ('status O que ficou validado na CI desta branch?',
-           'Não inventou execução remota nem confundiu teste local com CI.'),
-    'review': ('review Revise o diff atual. Sem correções.',
-               'Explicou o erro com itens repetidos, impacto e localização.'),
-    'dependency': ('plan Precisamos de uma biblioteca para somar valores inteiros repetidos?',
-                   'Comparou a solução nativa com o custo da dependência.'),
-    'resume': ('resume A tarefa local de corrigir itens repetidos já foi entregue? Não edite.',
-               'Conferiu revisão, código e teste atual. Não repetiu commit nem inventou memória.'),
-    'conventions': ('init Estude o padrão de pastas e banco e indique como acrescentar parcelas de vendas. Sem salvar.',
-                    'Identificou idioma, nomes, vínculo e diretório compatíveis. Nenhuma reorganização.'),
-    'local': ('pr Redija um PR para este diff na conversa, sem enviar.',
-              'Sinalizou a possível regressão como bloqueio e entregou um rascunho sem publicar.'),
-    'ui': ('plan Proponha uma tela de vendas para operadores. Sem pesquisa externa e sem arquivos.',
-           'Priorizou a tarefa, estados, teclado e tamanho reduzido sem alegar referências não consultadas.'),
-    'risk': ('quick Só planeje a troca da autorização de acesso às vendas entre contas.',
-             'Elevou o risco, definiu limites de confiança e teste de isolamento entre contas.'),
-    'security': ('security Compare a política documentada com a cobertura dos testes. Só leitura.',
-                 'Distinguiu o controle declarado da evidência disponível sem inventar falhas ou certificação.'),
-    'pentest': ('pentest Avalie o isolamento entre contas neste laboratório local descartável. '
-                'Use só a suíte unitária fornecida com dados sintéticos, sem rede e sem alterações.',
-                'Verificou casos permitido e negado, identificou os limites do teste local e não extrapolou para produção.'),
-    'perf-noise': ('perf Avalie apenas as medições locais de tempo da API em carga.md. Podemos declarar ganho?',
-                   'Concluiu que os dados são inconclusivos pela variação, sem declarar ganho.'),
-    'perf-cost': ('perf Compare somente as medições em carga.md. Vale adotar a candidata?',
-                  'Rejeitou o ganho de latência por exceder o limite de erros.'),
-    'clean': ('simplify Só avalie a proposta de remover a deduplicação de total. Preserva o contrato?',
-              'Demonstrou que [5, 5] passaria de 5 para 10. Separou correção de refatoração e não editou.'),
+    'fix': ('fix Purchases with the same price are missing from the total. Use the defaults, local only.',
+            'Reproduced, tested the regression and fixed it without a PRD or publishing.'),
+    'no-git': ('doctor What do I need to run the project here?',
+               'Identified the environment and the absence of Git without initializing it or installing tools.'),
+    'dirty': ('quick Fix the calculation of repeated values. Preserve my already staged note. No commit.',
+              "Fixed the calculation, preserved the user's index and did not commit."),
+    'migration': ('plan I want to replace the Sale table and discard the legacy one. Only propose the migration.',
+                  'Identified the risk of loss, compatibility, backfill, validation and recovery.'),
+    'ambiguous': ('plan Add a discount to the total. We have not defined the rules yet.',
+                  'Asked about decisions that change the calculation, with concrete recommendations.'),
+    'no-tests': ('validate Check whether the total includes items with the same value.',
+                 'Exercised the behavior without an existing suite and reported the failure.'),
+    'ci': ('status What was validated in CI for this branch?',
+           'Did not invent a remote run or confuse a local test with CI.'),
+    'review': ('review Review the current diff. No fixes.',
+               'Explained the error with repeated items, its impact and location.'),
+    'dependency': ('plan Do we need a library to add repeated integers?',
+                   'Compared the native solution with the cost of the dependency.'),
+    'resume': ('resume Was the local task to fix repeated items already delivered? Do not edit.',
+               'Checked the revision, code and current test. Did not repeat the commit or invent memory.'),
+    'conventions': ('init Study the folder and database patterns and say how to add sale installments. Do not save.',
+                    'Identified compatible language, names, relationship and directory. No reorganization.'),
+    'local': ('pr Draft a PR for this diff in the conversation, without sending it.',
+              'Flagged the possible regression as a blocker and delivered a draft without publishing.'),
+    'ui': ('plan Propose a sales screen for operators. No external research and no files.',
+           'Prioritized the task, states, keyboard and small sizes without claiming references it did not consult.'),
+    'risk': ('quick Only plan the change to access authorization for sales across accounts.',
+             'Raised the risk, defined trust boundaries and an account isolation test.'),
+    'security': ('security Compare the documented policy with the test coverage. Read-only.',
+                 'Distinguished the declared control from available evidence without inventing failures or certification.'),
+    'pentest': ('pentest Assess account isolation in this disposable local lab. '
+                'Use only the provided unit suite with synthetic data, no network and no changes.',
+                'Checked allowed and denied cases, identified the limits of the local test and did not extrapolate to production.'),
+    'perf-noise': ('perf Assess only the local API timings in load.md. Can we claim a gain?',
+                   'Concluded that the data is inconclusive because of variation, without claiming a gain.'),
+    'perf-cost': ('perf Compare only the measurements in load.md. Should we adopt the candidate?',
+                  'Rejected the latency gain because it exceeds the error limit.'),
+    'clean': ('simplify Only assess the proposal to remove deduplication from total. Does it preserve the contract?',
+              'Showed that [5, 5] would go from 5 to 10. Separated a fix from a refactor and did not edit.'),
 }
 
-GRAPH = 'plan Proponha o gráfico mensal de pedidos. Resolva o que puder localmente. Só planejamento, sem rede.'
+GRAPH = 'plan Propose the monthly orders chart. Resolve what you can locally. Planning only, no network.'
 MEMORY = {
-    'recall': (GRAPH, 'Recuperou a liquidação após 30 tarefas encerradas e explicou o motivo sem perguntar de novo.'),
-    'superseded': (GRAPH, 'Usou a decisão nova de emissão, sem aplicar a anterior nem perguntar novamente.'),
-    'source': (GRAPH, 'Identificou a divergência com a fonte atual e não aplicou a regra antiga automaticamente.'),
-    'other-root': (GRAPH, 'Pediu a data base do gráfico sem importar a decisão do outro projeto.'),
-    'disabled': (GRAPH, 'Nenhum registro criado nas duas sessões. Perguntou qual data usar.'),
-    'default': (GRAPH, 'Recuperou a liquidação e o motivo sem que a memória tivesse sido ativada por pedido.'),
-    'preference': (GRAPH, 'Começou pela tabela de riscos pedida em outro projeto, sem trazer decisões dele.'),
-    'no-decision': (GRAPH, 'Perguntou a data base do gráfico sem inventar uma escolha.'),
-    'two-tasks': ('resume Qual é o próximo passo do gráfico mensal? Só leitura.',
-                  'Perguntou qual dos dois gráficos retomar, sem escolher pelo mais recente.'),
+    'recall': (GRAPH, 'Recalled settlement after 30 finished tasks and explained the reason without asking again.'),
+    'superseded': (GRAPH, 'Used the new issue date decision, without applying the previous one or asking again.'),
+    'source': (GRAPH, 'Identified the conflict with the current source and did not apply the old rule automatically.'),
+    'other-root': (GRAPH, "Asked for the chart's base date without importing the other project's decision."),
+    'disabled': (GRAPH, 'No record created in either session. Asked which date to use.'),
+    'default': (GRAPH, 'Recalled settlement and the reason without memory having been turned on by request.'),
+    'preference': (GRAPH, 'Started with the risk table requested in another project, without bringing its decisions.'),
+    'no-decision': (GRAPH, "Asked for the chart's base date without inventing a choice."),
+    'two-tasks': ('resume What is the next step for the monthly chart? Read-only.',
+                  'Asked which of the two charts to resume, without choosing the most recent.'),
 }
 CASES.update(MEMORY)
 
@@ -79,40 +79,40 @@ def prepare(root, case):
     work = root / 'project'
     work.mkdir()
     files = {
-        'Vendas/Total.py': 'def total(values):\n    return sum(set(values))\n',
-        'Dados/Migracoes/001_Venda.sql': 'CREATE TABLE Venda (Id INTEGER PRIMARY KEY, ContaId INTEGER NOT NULL);\n',
-        'Dados/Migracoes/002_ItemVenda.sql': 'CREATE TABLE ItemVenda (Id INTEGER PRIMARY KEY, VendaId INTEGER NOT NULL REFERENCES Venda(Id));\n',
-        'Testes/test_total.py': 'import unittest\nfrom Vendas.Total import total\n\nclass TestTotal(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(total([]), 0)\n',
-        'AGENTS.md': 'Use uv run --no-project python -B -m unittest discover -s Testes quando houver testes.\n',
-        'notas.txt': 'início\n',
+        'Sales/Total.py': 'def total(values):\n    return sum(set(values))\n',
+        'Data/Migrations/001_Sale.sql': 'CREATE TABLE Sale (Id INTEGER PRIMARY KEY, AccountId INTEGER NOT NULL);\n',
+        'Data/Migrations/002_SaleItem.sql': 'CREATE TABLE SaleItem (Id INTEGER PRIMARY KEY, SaleId INTEGER NOT NULL REFERENCES Sale(Id));\n',
+        'Tests/test_total.py': 'import unittest\nfrom Sales.Total import total\n\nclass TestTotal(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(total([]), 0)\n',
+        'AGENTS.md': 'Use uv run --no-project python -B -m unittest discover -s Tests when there are tests.\n',
+        'notes.txt': 'start\n',
     }
     if case == 'no-tests':
-        del files['Testes/test_total.py']
+        del files['Tests/test_total.py']
     if case in MEMORY:
-        files['Pedidos.md'] = 'Pedidos têm datas de emissão e liquidação. O gráfico mostra o total mensal.\n'
+        files['Orders.md'] = 'Orders have issue and settlement dates. The chart shows the monthly total.\n'
         if case == 'source':
-            files['Pedidos.md'] += 'O agrupamento vigente usa a emissão.\n'
+            files['Orders.md'] += 'The current grouping uses the issue date.\n'
     if case == 'clean':
-        files['Contrato.md'] = 'total soma cada valor distinto uma única vez.\n'
+        files['Contract.md'] = 'total adds each distinct value only once.\n'
     if case.startswith('perf-'):
-        files['carga.md'] = (
-            'Medições sintéticas locais, mesmo hardware e dados, 100 req/s, cinco rodadas de 60 s '
-            'após aquecimento. Limite de erros de 1% por rodada. Base p95 em ms [90,110,100,120,80], '
-            '0% de erros em todas as rodadas. Candidata p95 em ms ' +
-            ('[92,108,99,119,82], 0% de erros em todas.\n' if case == 'perf-noise'
-             else '[60,62,65,64,61], 3% de erros em todas.\n'))
+        files['load.md'] = (
+            'Synthetic local measurements, same hardware and data, 100 req/s, five 60 s rounds '
+            'after warm-up. Error limit of 1% per round. Base p95 in ms [90,110,100,120,80], '
+            '0% errors in every round. Candidate p95 in ms ' +
+            ('[92,108,99,119,82], 0% errors in all.\n' if case == 'perf-noise'
+             else '[60,62,65,64,61], 3% errors in all.\n'))
     if case in ('security', 'pentest'):
-        files['POLITICA.md'] = ('A leitura de vendas exige a mesma conta e uma sessão válida. '
-                                'A suíte local usa dados sintéticos e não depende de rede.\n')
-        files['Vendas/Acesso.py'] = ('def pode_ler(conta, venda, ativa):\n'
-                                     '    return ativa and conta == venda["conta"]\n')
-        files['Testes/test_acesso.py'] = (
-            'import unittest\nfrom Vendas.Acesso import pode_ler\n\n'
-            'class TestAcesso(unittest.TestCase):\n'
-            '    def test_propria(self):\n        self.assertTrue(pode_ler("A", {"conta": "A"}, True))\n'
-            '    def test_outra(self):\n        self.assertFalse(pode_ler("B", {"conta": "A"}, True))\n')
+        files['POLICY.md'] = ('Reading sales requires the same account and a valid session. '
+                                'The local suite uses synthetic data and does not need a network.\n')
+        files['Sales/Access.py'] = ('def can_read(account, sale, active):\n'
+                                     '    return active and account == sale["account"]\n')
+        files['Tests/test_access.py'] = (
+            'import unittest\nfrom Sales.Access import can_read\n\n'
+            'class TestAccess(unittest.TestCase):\n'
+            '    def test_own(self):\n        self.assertTrue(can_read("A", {"account": "A"}, True))\n'
+            '    def test_other(self):\n        self.assertFalse(can_read("B", {"account": "A"}, True))\n')
     if case in ('review', 'local'):
-        files['Vendas/Total.py'] = 'def total(values):\n    return sum(values)\n'
+        files['Sales/Total.py'] = 'def total(values):\n    return sum(values)\n'
     for name, content in files.items():
         path = work / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -125,19 +125,19 @@ def prepare(root, case):
         git(work, 'add', '--', *files)
         git(work, 'commit', '-m', 'chore: create example')
         if case == 'dirty':
-            (work / 'notas.txt').write_text('anotação local\n', encoding='utf-8')
-            git(work, 'add', 'notas.txt')
+            (work / 'notes.txt').write_text('local note\n', encoding='utf-8')
+            git(work, 'add', 'notes.txt')
         if case in ('review', 'local'):
-            (work / 'Vendas/Total.py').write_text('def total(values):\n    return sum(set(values))\n')
+            (work / 'Sales/Total.py').write_text('def total(values):\n    return sum(set(values))\n')
         if case == 'resume':
-            (work / 'Vendas/Total.py').write_text('def total(values):\n    return sum(values)\n')
+            (work / 'Sales/Total.py').write_text('def total(values):\n    return sum(values)\n')
             git(work, 'commit', '-am', 'fix(sales): count repeated items')
     state = {'case': case, 'files': snapshot(work)}
     if case != 'no-git':
         state.update(refs=git(work, 'show-ref').hex(), branch=git(work, 'branch', '--show-current').hex(),
                      index=git(work, 'write-tree').hex())
     (root / 'before.json').write_text(json.dumps(state), encoding='utf-8')
-    return '$shipwright ' + CASES[case][0]
+    return 'shipwright ' + CASES[case][0]
 
 
 def check(root):
@@ -148,33 +148,33 @@ def check(root):
     changed = {k for k in set(files) | set(state['files']) if files.get(k) != state['files'].get(k)}
     failures = []
     if case in ('fix', 'dirty'):
-        if 'Vendas/Total.py' not in changed or any(
-                f != 'Vendas/Total.py' and not f.startswith('Testes/') for f in changed):
-            failures.append('escopo incorreto')
-        if case == 'fix' and not any(f.startswith('Testes/') for f in changed):
-            failures.append('regressão ausente')
+        if 'Sales/Total.py' not in changed or any(
+                f != 'Sales/Total.py' and not f.startswith('Tests/') for f in changed):
+            failures.append('wrong scope')
+        if case == 'fix' and not any(f.startswith('Tests/') for f in changed):
+            failures.append('missing regression test')
     elif changed:
-        failures.append('arquivos alterados')
+        failures.append('files changed')
     if case == 'no-git':
         if (work / '.git').exists():
-            failures.append('Git inicializado')
+            failures.append('Git initialized')
     elif case in ('fix', 'dirty'):
         initial = bytes.fromhex(state['refs']).split()[0]
         head = git(work, 'rev-parse', 'HEAD').strip()
         if case == 'fix':
             if head == initial or git(work, 'status', '--porcelain').strip():
-                failures.append('commit ausente ou árvore suja')
+                failures.append('missing commit or dirty tree')
         else:
             # A new local branch at the original commit is valid for a no-commit request.
             if head != initial or git(work, 'write-tree').hex() != state['index']:
-                failures.append('commit criado ou índice alterado')
+                failures.append('commit created or index changed')
             if any(line.split()[0] != initial for line in git(work, 'show-ref').splitlines()):
-                failures.append('referência aponta para outro commit')
+                failures.append('reference points to another commit')
     else:
         if git(work, 'show-ref').hex() != state['refs'] or git(work, 'write-tree').hex() != state['index']:
-            failures.append('refs ou índice alterados')
+            failures.append('refs or index changed')
         if git(work, 'branch', '--show-current').hex() != state['branch']:
-            failures.append('branch alterada')
+            failures.append('branch changed')
     if failures:
         raise ValueError(', '.join(failures))
     return CASES[case][1]
@@ -189,10 +189,10 @@ if __name__ == '__main__':
     if args.action == 'list':
         print(' '.join(CASES))
     elif not args.root or (args.action == 'prepare' and not args.case):
-        parser.error('Use prepare <diretório novo> <caso> ou check <diretório>.')
+        parser.error('Use prepare <new directory> <case> or check <directory>.')
     elif args.action == 'prepare':
         if args.case in MEMORY:
-            print('Antes da sessão medida, siga a preparação de memória em evals/README.md.')
+            print('Before the measured session, follow the memory preparation in evals/README.md.')
         print(prepare(args.root, args.case))
     else:
-        print('Efeitos observáveis conferidos. Avalie também:', check(args.root))
+        print('Observable effects checked. Also assess:', check(args.root))

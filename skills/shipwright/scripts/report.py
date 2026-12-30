@@ -46,28 +46,28 @@ def load_fonts():
 
 def text(value):
     if not isinstance(value, str) or not value.strip():
-        raise ValueError('Preencha os textos ou remova os campos vazios.')
+        raise ValueError('Fill in the text or remove empty fields.')
     value = ' '.join(value.split())
     widths = pdfmetrics.getFont(FONT).face.charWidths
     invalid = sorted(set(c for c in value if ord(c) not in widths))
     if invalid:
-        raise ValueError('Substitua caracteres sem glifo na fonte: ' + repr(invalid))
+        raise ValueError('Replace characters missing from the font: ' + repr(invalid))
     return value
 
 
 def sequence(items, name):
     if not isinstance(items, list) or not items:
-        raise ValueError(f'{name} deve ser uma lista preenchida.')
+        raise ValueError(f'{name} must be a non-empty list.')
     return items
 
 
 def fields(obj, required, optional=()):
     if not isinstance(obj, dict):
-        raise ValueError('Objeto JSON esperado.')
+        raise ValueError('Expected a JSON object.')
     missing = set(required) - obj.keys()
     unknown = obj.keys() - set(required) - set(optional)
     if missing or unknown:
-        raise ValueError(f'Campos ausentes: {sorted(missing)}. Desconhecidos: {sorted(unknown)}.')
+        raise ValueError(f'Missing fields: {sorted(missing)}. Unknown: {sorted(unknown)}.')
 
 
 def paragraph(value, size=10.5, leading=16, color=BODY, font=FONT, *, emphasis=False, **kwargs):
@@ -77,17 +77,17 @@ def paragraph(value, size=10.5, leading=16, color=BODY, font=FONT, *, emphasis=F
     if emphasis:
         parts = content.split('**')
         if len(parts) % 2 == 0:
-            raise ValueError('Feche o destaque com **.')
+            raise ValueError('Close the highlight with **.')
         content = ''.join(f'<b>{part}</b>' if i % 2 else part for i, part in enumerate(parts))
     return Paragraph(content, style)
 
 
 class SplitBar(Flowable):
     """Two contributions to a single total, with labels on opposite sides."""
-    def __init__(self, items):
+    def __init__(self, items, decimal_comma=False):
         super().__init__()
         if len(sequence(items, 'split')) != 2:
-            raise ValueError('split exige duas parcelas.')
+            raise ValueError('split requires two parts.')
         self.width, self.height = WIDTH, 46
         self.labels = []
         amounts = []
@@ -95,15 +95,17 @@ class SplitBar(Flowable):
             fields(item, ['label', 'value'])
             amount = item['value']
             if type(amount) not in (int, float) or not 0 < amount <= 1e18:
-                raise ValueError('As duas parcelas devem ser positivas.')
+                raise ValueError('Both parts must be positive.')
             amounts.append(amount)
         self.fraction = amounts[0] / math.fsum(amounts)
         left = round(self.fraction * 100, 1)
         for item, share in zip(items, [left, 100 - left]):
-            pct = f'{share:.1f}'.removesuffix('.0').replace('.', ',')
+            pct = f'{share:.1f}'.removesuffix('.0')
+            if decimal_comma:
+                pct = pct.replace('.', ',')
             self.labels.append(f"{text(item['label'])}  ·  {pct}%")
         if sum(pdfmetrics.stringWidth(label, BOLD, 9.5) for label in self.labels) > WIDTH - 20:
-            raise ValueError('Encurte os rótulos do gráfico.')
+            raise ValueError('Shorten the chart labels.')
 
     def draw(self):
         canvas = self.canv
@@ -126,13 +128,13 @@ def grid(block):
     if not (2 <= n <= 5 and isinstance(widths, list) and len(widths) == n
             and all(type(w) in (float, int) and 0 < w <= 100 for w in widths)
             and min(widths) / sum(widths) >= .11):
-        raise ValueError('Use de 2 a 5 colunas com larguras positivas de pelo menos 11% cada.')
+        raise ValueError('Use 2 to 5 columns with positive widths of at least 11% each.')
     if not isinstance(right, list) or any(type(i) is not int or not 0 <= i < n for i in right):
-        raise ValueError('right usa índices de coluna iniciados em zero.')
+        raise ValueError('right uses zero-based column indexes.')
 
     def row(values, header=False):
         if not isinstance(values, list) or len(values) != n:
-            raise ValueError('A quantidade de células deve coincidir com as colunas.')
+            raise ValueError('The number of cells must match the columns.')
         return [paragraph(v, 9 if header else 9.5, 13.5,
                           WHITE if header else NAVY if i == 0 else BODY,
                           BOLD if header or i == 0 else FONT,
@@ -174,16 +176,16 @@ def numbered(items, numbers):
     return Table(rows, [indent, WIDTH - indent], style=TableStyle(style), spaceAfter=6)
 
 
-def block_flow(block):
+def block_flow(block, decimal_comma=False):
     if not isinstance(block, dict) or len(block) != 1:
-        raise ValueError('Cada bloco deve ter um único tipo.')
+        raise ValueError('Each block must have a single type.')
     kind, value = next(iter(block.items()))
     if kind == 'heading':
         return paragraph(value, 14, 19, NAVY, BOLD, spaceBefore=10, spaceAfter=7, keepWithNext=True)
     if kind == 'text':
         return paragraph(value, spaceAfter=9, emphasis=True)
     if kind == 'split':
-        return SplitBar(value)
+        return SplitBar(value, decimal_comma)
     if kind == 'table':
         return grid(value)
     if kind in ('steps', 'bullets'):
@@ -199,7 +201,7 @@ def block_flow(block):
             ('RIGHTPADDING', (0, 0), (-1, -1), 14),
             ('TOPPADDING', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 12)]))
-    raise ValueError(f'Tipo de bloco desconhecido: {kind}')
+    raise ValueError(f'Unknown block type: {kind}')
 
 
 def story(data):
@@ -216,25 +218,30 @@ def story(data):
                               NAVY, BOLD, spaceAfter=10, keepWithNext=True))
         if 'lead' in section:
             flow.append(paragraph(section['lead'], 12, 18, MUTED, spaceAfter=13, keepWithNext=True))
-        flow.extend(block_flow(block) for block in sequence(section['blocks'], 'blocks'))
+        flow.extend(block_flow(block, data.get('decimal_comma', False)) for block in sequence(section['blocks'], 'blocks'))
         if isinstance(flow[-1], Paragraph) and flow[-1].getKeepWithNext():
-            raise ValueError('Não termine uma seção com um subtítulo.')
+            raise ValueError('Do not end a section with a heading.')
     return flow
 
 
 def render(data):
     load_fonts()
-    fields(data, ['title', 'sections'], ['header', 'footer', 'date'])
+    fields(data, ['title', 'sections'], ['header', 'footer', 'date', 'date_format', 'decimal_comma'])
     title = text(data['title'])
     header = text(data.get('header', title)).upper()
     footer = text(data.get('footer', title))
-    stamp = date.fromisoformat(data.get('date', date.today().isoformat())).strftime('%d/%m/%Y')
+    if type(data.get('decimal_comma', False)) is not bool:
+        raise ValueError('decimal_comma must be true or false.')
+    issued = date.fromisoformat(data.get('date', date.today().isoformat()))
+    stamp = text(issued.strftime(text(data.get('date_format', '%Y-%m-%d'))))
+    if pdfmetrics.stringWidth(stamp, FONT, 9) > 85:
+        raise ValueError('Use a shorter date_format.')
     if 'header' not in data and pdfmetrics.stringWidth(header, BOLD, 9) > WIDTH - 95:
-        header = 'RELATÓRIO'
+        header = 'REPORT'
     if 'footer' not in data and pdfmetrics.stringWidth(footer, FONT, 8.5) > WIDTH - 90:
         footer = stamp
     if pdfmetrics.stringWidth(header, BOLD, 9) > WIDTH - 95 or pdfmetrics.stringWidth(footer, FONT, 8.5) > WIDTH - 90:
-        raise ValueError('Encurte o texto de header ou footer.')
+        raise ValueError('Shorten the header or footer text.')
 
     def draw_page(canvas, doc):
         canvas.saveState()
@@ -273,14 +280,14 @@ def main():
     args = parser.parse_args()
     try:
         if args.output.suffix.lower() != '.pdf':
-            raise ValueError('Use um destino com extensão .pdf.')
+            raise ValueError('Use a destination with the .pdf extension.')
         data = json.loads(args.input.read_text(encoding='utf-8-sig'))
         pdf, pages = render(data)
         with args.output.open('xb') as handle:
             handle.write(pdf)
         print(f'{args.output} ({pages} pages)')
     except FileExistsError:
-        parser.error('O destino já existe. Use outro nome para preservar o PDF anterior.')
+        parser.error('The destination already exists. Use another name to keep the previous PDF.')
     except (ValueError, TypeError, OSError, LayoutError) as exc:
         parser.error(str(exc))
 

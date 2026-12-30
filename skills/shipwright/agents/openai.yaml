@@ -1,4 +1,0 @@
-interface:
-  display_name: "Shipwright"
-  short_description: "Da descoberta à entrega com revisão e validação"
-  default_prompt: "Use $shipwright para conduzir esta mudança com os padrões do projeto."

@@ -1,31 +1,35 @@
-# Histórico de versões
+# Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), com [versionamento semântico](https://semver.org/lang/pt-BR/).
+Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with [semantic versioning](https://semver.org/).
+
+## [4.0.0] - 2026-12-30
+
+### Changed
+
+- English is now the default language of the skill, scripts, examples and documentation. The agent is still told to answer in the user's language.
+- The skill no longer targets specific agents. The 11 specialized roles are plain Markdown instructions in `skills/shipwright/roles/`.
+- Reports use ISO dates and decimal points by default. Set `date_format` and `decimal_comma` for other conventions.
+
+### Added
+
+- The memory filter also rejects US Social Security numbers.
+
+### Removed
+
+- `install.py` and its launchers. Install with `npx skills add benckedev/shipwright --skill "*" -g`.
+
+### Upgrading
+
+If you used `install.py`, run it with `--uninstall` from your 3.x copy before installing 4.0.0. Local memory is kept and remains compatible.
 
 ## [3.2.0] - 2026-12-30
 
-### Adicionado
-
-- Instalação com `npx skills add benckedev/shipwright`, incluindo os 20 atalhos.
+- Installation with `npx skills add`, including the 20 shortcuts.
 
 ## [3.1.1] - 2026-12-30
 
-Primeira versão pública.
+- First public version.
 
-### Alterado
-
-- Os comandos das instruções usam `uv` diretamente, sem depender de outras ferramentas.
-- A skill passa a ficar em `skills/shipwright/`.
-
-## 3.1.0
-
-- Memória ativada por padrão, com preferências pessoais entre projetos.
-- Reconhecimento da raiz Git e filtro ampliado de dados sensíveis.
-
-## 3.0.0
-
-- Instruções carregadas por rota e revisão proporcional ao risco.
-- Guia de performance e avaliação defensiva por nível de evidência.
-
+[4.0.0]: https://github.com/benckedev/shipwright/releases/tag/v4.0.0
 [3.2.0]: https://github.com/benckedev/shipwright/releases/tag/v3.2.0
 [3.1.1]: https://github.com/benckedev/shipwright/releases/tag/v3.1.1

@@ -14,7 +14,7 @@ else:
 
 def pair(case='recall', run='1', **values):
     for variant in compare.VARIANTS:
-        row = dict(case=case, run=run, client='codex', model='test', setup='offline',
+        row = dict(case=case, run=run, client='agent-a', model='test', setup='offline',
                    variant=variant, version=variant, passed=True, flags=[],
                    first_s=2, elapsed_s=4, input=50, cache=20, output=10, children=20)
         row.update(values)
@@ -32,9 +32,9 @@ class CompareTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(shipwright, 'git', return_value=b'ok'):
             for case in (*shipwright.MEMORY, 'perf-noise', 'perf-cost', 'clean'):
                 root = Path(tmp) / case
-                self.assertEqual(shipwright.prepare(root, case), '$shipwright ' + shipwright.CASES[case][0])
+                self.assertEqual(shipwright.prepare(root, case), 'shipwright ' + shipwright.CASES[case][0])
                 self.assertEqual(shipwright.check(root), shipwright.CASES[case][1])
-                (root / 'project' / 'invasivo.txt').write_text('test')
+                (root / 'project' / 'intrusive.txt').write_text('test')
                 with self.assertRaises(ValueError):
                     shipwright.check(root)
 
@@ -72,7 +72,7 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(group['routes']['plan']['paired_tokens_delta'], dict(n=2, min=-20, max=0, median=-10))
 
     def test_separate_groups(self):
-        groups = evaluate([*pair(), *pair(client='claude'), *pair(model='other'), *pair(setup='other')])
+        groups = evaluate([*pair(), *pair(client='agent-b'), *pair(model='other'), *pair(setup='other')])
         self.assertEqual(len(groups), 4)
         self.assertTrue(all(g['quality'] == 'INCOMPLETE' for g in groups))
 
